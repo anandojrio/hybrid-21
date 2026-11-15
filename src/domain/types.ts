@@ -11,6 +11,7 @@ export interface Range {
 
 export const SESSION_TYPES = [
   'leg',
+  'full',
   'run',
   'long',
   'ice',
@@ -155,7 +156,7 @@ export type TemplateKind = 'gym' | 'mobility'
 export interface WorkoutTemplate {
   id: string
   kind: TemplateKind
-  type: Extract<SessionType, 'leg' | 'push' | 'pull' | 'mob'>
+  type: Extract<SessionType, 'leg' | 'full' | 'push' | 'pull' | 'mob'>
   title: string
   goal: string
   warmUpTitle: string

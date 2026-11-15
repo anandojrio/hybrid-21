@@ -30,6 +30,8 @@
   /* Session types */
   --color-type-leg: var(--type-leg);
   --color-type-leg-fg: var(--type-leg-fg);
+  --color-type-full: var(--type-full);
+  --color-type-full-fg: var(--type-full-fg);
   --color-type-run: var(--type-run);
   --color-type-run-fg: var(--type-run-fg);
   --color-type-long: var(--type-long);

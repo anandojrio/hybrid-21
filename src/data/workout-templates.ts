@@ -637,6 +637,219 @@ const MOB_COMMON = {
 } as const
 
 // ---------------------------------------------------------------------------
+// FULL BODY (from week 9): two short sessions that keep strength while running
+// takes priority. Loads stay heavy; volume is what is cut (Spiering et al., 2021).
+// ---------------------------------------------------------------------------
+
+const FULL_A_WARM_UP: WarmUpItem[] = [
+  { id: 'full-a-wu-1', exerciseId: 'easy-cycling', label: 'Easy cycling', dose: '3–4 min' },
+  {
+    id: 'full-a-wu-2',
+    exerciseId: 'knee-to-wall-ankle-rocks',
+    label: 'Knee-to-wall ankle rocks',
+    dose: '8/side',
+  },
+  {
+    id: 'full-a-wu-3',
+    exerciseId: 'hip-90-90-transitions',
+    label: '90/90 hip transitions',
+    dose: '6/side',
+  },
+  { id: 'full-a-wu-4', exerciseId: 'bodyweight-squat', label: 'Bodyweight squats', dose: '8' },
+  { id: 'full-a-wu-5', exerciseId: 'scapular-push-ups', label: 'Scapular push-ups', dose: '8' },
+  {
+    id: 'full-a-wu-6',
+    exerciseId: 'back-squat',
+    label: 'Back-squat ramp',
+    dose: 'Empty bar × 8–10; ~50% × 5; ~70% × 3; ~85% × 1–2',
+  },
+  {
+    id: 'full-a-wu-7',
+    exerciseId: 'barbell-bench-press',
+    label: 'Progressive warm-up sets for bench press',
+    dose: 'As needed',
+  },
+]
+
+const FULL_B_WARM_UP: WarmUpItem[] = [
+  { id: 'full-b-wu-1', exerciseId: 'easy-rowing', label: 'Easy rowing', dose: '3 min' },
+  {
+    id: 'full-b-wu-2',
+    exerciseId: 'hip-90-90-transitions',
+    label: '90/90 hip transitions',
+    dose: '6/side',
+  },
+  {
+    id: 'full-b-wu-3',
+    exerciseId: 'reverse-lunge-with-reach',
+    label: 'Reverse lunge with reach',
+    dose: '5/side',
+  },
+  { id: 'full-b-wu-4', exerciseId: 'wall-slides', label: 'Wall slides', dose: '8' },
+  { id: 'full-b-wu-5', exerciseId: 'scapular-pull-ups', label: 'Scapular pull-ups', dose: '6–8' },
+]
+
+const FULL_A_EXERCISES: PrescribedExercise[] = [
+  {
+    exerciseId: 'back-squat',
+    order: 1,
+    prescription: '3 × 4–6 at RIR 2–3',
+    sets: r(3),
+    reps: r(4, 6),
+    rir: r(2, 3),
+    rest: '2.5–4 min',
+    restSeconds: r(150, 240),
+    focus: 'Bilateral lower-body strength',
+  },
+  {
+    exerciseId: 'barbell-bench-press',
+    order: 2,
+    prescription: '3 × 4–6 at RIR 2',
+    sets: r(3),
+    reps: r(4, 6),
+    rir: r(2),
+    rest: '2.5–3 min',
+    restSeconds: r(150, 180),
+    focus: 'Main measurable press',
+  },
+  {
+    exerciseId: 'pull-up',
+    order: 3,
+    prescription: '3 × 6–10 at RIR 1–2',
+    sets: r(3),
+    reps: r(6, 10),
+    rir: r(1, 2),
+    rest: '2–3 min',
+    restSeconds: r(120, 180),
+    focus: 'Vertical pulling strength/lats',
+  },
+  {
+    exerciseId: 'romanian-deadlift',
+    order: 4,
+    prescription: '2 × 6–8 at RIR 2',
+    sets: r(2),
+    reps: r(6, 8),
+    rir: r(2),
+    rest: '2–3 min',
+    restSeconds: r(120, 180),
+    focus: 'Hip hinge/posterior chain',
+  },
+  {
+    exerciseId: 'seated-calf-raise',
+    order: 5,
+    prescription: '2 × 8–12 at RIR 1–2',
+    sets: r(2),
+    reps: r(8, 12),
+    rir: r(1, 2),
+    rest: '75–120 s',
+    restSeconds: r(75, 120),
+    focus: 'Soleus/plantar-flexor capacity',
+  },
+  {
+    exerciseId: 'side-plank',
+    order: 6,
+    prescription: '2 × 25–40 s/side',
+    sets: r(2),
+    holdSeconds: r(25, 40),
+    perSide: true,
+    rest: '60 s',
+    restSeconds: r(60),
+    focus: 'Trunk control',
+  },
+]
+
+const FULL_B_EXERCISES: PrescribedExercise[] = [
+  {
+    exerciseId: 'reverse-lunge-or-bss',
+    order: 1,
+    prescription: '2 × 6–8 per leg at RIR 2',
+    sets: r(2),
+    reps: r(6, 8),
+    perSide: true,
+    rir: r(2),
+    rest: '90–150 s',
+    restSeconds: r(90, 150),
+    focus: 'Unilateral strength/control',
+  },
+  {
+    exerciseId: 'low-incline-db-press',
+    order: 2,
+    prescription: '3 × 8–12 at RIR 1–2 (20–30° incline)',
+    sets: r(3),
+    reps: r(8, 12),
+    rir: r(1, 2),
+    rest: '2 min',
+    restSeconds: r(120),
+    focus: 'Clavicular chest emphasis',
+  },
+  {
+    exerciseId: 'chest-supported-row',
+    order: 3,
+    prescription: '3 × 6–10 at RIR 1–2',
+    sets: r(3),
+    reps: r(6, 10),
+    rir: r(1, 2),
+    rest: '2 min',
+    restSeconds: r(120),
+    focus: 'Horizontal pulling/upper back',
+  },
+  {
+    exerciseId: 'smith-shoulder-press',
+    order: 4,
+    prescription: '2 × 8–12 at RIR 1–2',
+    sets: r(2),
+    reps: r(8, 12),
+    rir: r(1, 2),
+    rest: '2 min',
+    restSeconds: r(120),
+    focus: 'Front deltoid/overhead strength',
+  },
+  {
+    exerciseId: 'seated-leg-curl',
+    order: 5,
+    prescription: '2 × 8–12 at RIR 1–2',
+    sets: r(2),
+    reps: r(8, 12),
+    rir: r(1, 2),
+    rest: '75–120 s',
+    restSeconds: r(75, 120),
+    focus: 'Knee-flexion hamstring strength',
+  },
+  {
+    exerciseId: 'preacher-curl',
+    order: 6,
+    prescription: '2 × 8–12 at RIR 1–2',
+    sets: r(2),
+    reps: r(8, 12),
+    rir: r(1, 2),
+    rest: '75–90 s',
+    restSeconds: r(75, 90),
+    focus: 'Stable supinated curl',
+  },
+  {
+    exerciseId: 'overhead-cable-triceps-extension',
+    order: 7,
+    prescription: '2 × 8–12 at RIR 1–2',
+    sets: r(2),
+    reps: r(8, 12),
+    rir: r(1, 2),
+    rest: '75–90 s',
+    restSeconds: r(75, 90),
+    focus: 'Lengthened triceps/long head',
+  },
+]
+
+const FULL_COMMON = {
+  kind: 'gym',
+  type: 'full',
+  warmUpTitle: 'Warm-up',
+  cooldown: [],
+  variants: [],
+  coachingNote:
+    'Keep the loads heavy and cut sets, not weight: that is what keeps strength. Warm-up sets are never logged.',
+} as const
+
+// ---------------------------------------------------------------------------
 // Templates
 // ---------------------------------------------------------------------------
 
@@ -725,6 +938,36 @@ export const WORKOUT_TEMPLATES = [
     // High-fatigue and race-week variants: content pending from the owner.
     variants: [],
     coachingNote: 'Warm-up sets are never logged. Log working sets only.',
+  },
+  {
+    ...FULL_COMMON,
+    id: 'full-a',
+    title: 'Full Body A',
+    goal: 'Heavy squat, bench and pull-ups with a short hinge, calf and trunk finish.',
+    warmUp: FULL_A_WARM_UP,
+    exercises: FULL_A_EXERCISES,
+    techniqueNotes: [
+      'Squat first while fresh; keep 2–3 reps in reserve so Tuesday’s run is not compromised.',
+      'Bench and pull-ups keep their usual double progression.',
+    ],
+    alternatives: ['Side plank → Pallof press', 'Pull-up → neutral-grip pulldown'],
+  },
+  {
+    ...FULL_COMMON,
+    id: 'full-b',
+    title: 'Full Body B',
+    goal: 'Single-leg work and upper-body volume, lighter on the legs than session A.',
+    warmUp: FULL_B_WARM_UP,
+    exercises: FULL_B_EXERCISES,
+    techniqueNotes: [
+      'Lunges stay at RIR 2: Thursday has an easy run.',
+      'Upper-body accessories can be done as supersets to save time.',
+    ],
+    alternatives: [
+      'Reverse lunge ↔ Bulgarian split squat',
+      'Chest-supported row: incline dumbbell row, seated cable row',
+      'Preacher curl ↔ incline dumbbell curl',
+    ],
   },
   { ...MOB_COMMON, id: 'mob-a', title: 'Mobility + Core A', exercises: CORE_A, techniqueNotes: [] },
   {

@@ -102,16 +102,18 @@ describe('canonical training plan', () => {
       '6:long',
       '7:ice',
     ])
-    expect(dayTypes(12)).toEqual([
-      '1:leg',
+    // From week 9: full body Mon/Wed, runs Tue/Thu/Sat, optional Thursday hockey, Friday rest.
+    expect(dayTypes(9)).toEqual([
+      '1:full',
       '2:run',
       '2:mob',
-      '3:push',
-      '3:run',
+      '3:full',
+      '4:run',
       '4:ice',
-      '5:pull',
-      '6:race',
+      '6:long',
+      '7:ice',
     ])
+    expect(dayTypes(12)).toEqual(['1:full', '2:run', '2:mob', '4:run', '4:ice', '6:race'])
   })
 
   it('contains every run date from the running plan exactly', () => {
@@ -130,8 +132,9 @@ describe('canonical training plan', () => {
     const duration = (id: string) =>
       runDurationRange(PLANNED_SESSIONS.find((s) => s.id === id)!.run!)
     expect(duration('w03-tue-run')).toEqual({ min: 39, max: 39 })
-    expect(duration('w09-tue-run')).toEqual({ min: 52, max: 52 })
-    expect(duration('w10-sat-long')).toEqual({ min: 95, max: 100 })
+    expect(duration('w09-tue-run')).toEqual({ min: 30, max: 30 })
+    expect(duration('w10-sat-long')).toEqual({ min: 80, max: 80 })
+    expect(duration('w11-sat-long')).toEqual({ min: 65, max: 65 })
     expect(duration('w03-sat-long')).toEqual({ min: 45, max: 45 })
     expect(duration('w12-sat-race')).toBeNull()
   })
@@ -144,16 +147,14 @@ describe('canonical training plan', () => {
       'w05-wed-choice',
       'w06-wed-choice',
       'w07-wed-choice',
-      'w09-wed-choice',
-      'w10-wed-choice',
     ])
     for (const g of groups) {
       expect(getChoiceGroup(g!).map((s) => s.type)).toEqual(['run', 'soc'])
     }
-    expect(byType('soc')).toHaveLength(7)
+    expect(byType('soc')).toHaveLength(5)
     expect(PLANNED_SESSIONS.filter((s) => s.offAllowed).map((s) => s.id)).toEqual([
       'w08-wed-run',
-      'w12-wed-run',
+      'w12-thu-run',
     ])
   })
 
@@ -168,14 +169,16 @@ describe('canonical training plan', () => {
     const mob = byType('mob')
     expect(mob.map((s) => s.coreSession).join('')).toBe('ABABABABABAB')
     expect(mob.at(-1)?.lightMobility).toBe(true)
-    expect(mob.filter((s) => s.twoSetsAllowed).map((s) => s.week)).toEqual([1, 2, 3, 4, 8, 11, 12])
+    expect(mob.filter((s) => s.twoSetsAllowed).map((s) => s.week)).toEqual([
+      1, 2, 3, 4, 8, 9, 11, 12,
+    ])
   })
 
   it('uses intro LEG volume in week 1 and adds pogo hops from week 3', () => {
     expect(byType('leg').map((s) => s.templateId)).toEqual([
       'leg-intro',
       'leg-base',
-      ...Array<string>(10).fill('leg-full'),
+      ...Array<string>(6).fill('leg-full'),
     ])
     const ids = (id: string) =>
       WORKOUT_TEMPLATES.find((t) => t.id === id)!.exercises.map((e) => e.exerciseId)
@@ -184,12 +187,33 @@ describe('canonical training plan', () => {
     expect(ids('leg-full')[0]).toBe('low-pogo-hops')
   })
 
+  it('switches to two full-body sessions from week 9, with a light race-week session', () => {
+    const full = byType('full')
+    expect(full.map((s) => s.id)).toEqual([
+      'w09-mon-full',
+      'w09-wed-full',
+      'w10-mon-full',
+      'w10-wed-full',
+      'w11-mon-full',
+      'w11-wed-full',
+      'w12-mon-full',
+    ])
+    expect(full.every((s) => s.templateId === (s.dayOfWeek === 1 ? 'full-a' : 'full-b'))).toBe(true)
+    expect(full.at(-1)?.coachingNote).toMatch(/Race week/)
+    expect(byType('leg').every((s) => s.week <= 8)).toBe(true)
+    expect(byType('push').every((s) => s.week <= 8)).toBe(true)
+    expect(byType('pull').every((s) => s.week <= 8)).toBe(true)
+  })
+
   it('has ICE on Wednesdays (weeks 1-3), Thursdays (from Oct 8) and Sundays', () => {
     const ice = byType('ice')
     const day = (s: (typeof ice)[number]) =>
       s.dayOfWeek === 7 || (s.dayOfWeek === 3 ? s.week <= 3 : s.dayOfWeek === 4 && s.week >= 3)
     expect(ice.every(day)).toBe(true)
     expect(ice).toHaveLength(24)
+    const thursdayFromWeek9 = ice.filter((s) => s.week >= 9 && s.dayOfWeek === 4)
+    expect(thursdayFromWeek9.every((s) => s.title === 'Ice Hockey (optional)')).toBe(true)
+    expect(thursdayFromWeek9.at(-1)?.coachingNote).toMatch(/Skip it/)
   })
 
   it('references only known exercises', () => {

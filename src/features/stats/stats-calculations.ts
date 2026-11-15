@@ -16,7 +16,7 @@ import type {
 import { compareIsoDates } from '@/lib/dates'
 
 const RUN_TYPES = new Set(['run', 'long', 'race'])
-const GYM_TYPES = new Set(['leg', 'push', 'pull'])
+const GYM_TYPES = new Set(['leg', 'full', 'push', 'pull'])
 const isDone = (log: SessionLog | undefined) =>
   log?.status === 'completed' || log?.status === 'modified'
 

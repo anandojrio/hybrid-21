@@ -33,6 +33,9 @@
   /* Session types: fill + readable foreground */
   --type-leg: #ff9f1c;
   --type-leg-fg: #4a2a00;
+  /* FULL (full body, from week 9) reuses the LEG orange: LEG no longer appears then. */
+  --type-full: var(--type-leg);
+  --type-full-fg: var(--type-leg-fg);
   --type-run: #3b1eff;
   --type-run-fg: #ffffff;
   --type-long: #1e0f99;
@@ -57,6 +60,12 @@
   --type-leg-separator: #f3d9b4;
   --type-leg-ink: #6c5030;
   --type-leg-ink-muted: #6c615c;
+  --type-full-page: var(--type-leg-page);
+  --type-full-surface: var(--type-leg-surface);
+  --type-full-surface-2: var(--type-leg-surface-2);
+  --type-full-separator: var(--type-leg-separator);
+  --type-full-ink: var(--type-leg-ink);
+  --type-full-ink-muted: var(--type-leg-ink-muted);
   --type-run-page: #d1d2fc;
   --type-run-surface: #f3f2ff;
   --type-run-surface-2: #e6e2ff;

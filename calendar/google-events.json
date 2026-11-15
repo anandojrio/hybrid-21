@@ -2,7 +2,7 @@
   "calendarName": "Hybrid21",
   "calendarId": "30af455f194355ad48ca290c36803630c63d76ca22ccc44e1060f9cab072c5e0@group.calendar.google.com",
   "syncedFrom": "2026-09-29",
-  "syncedAt": "2026-10-08",
+  "syncedAt": "2026-11-15",
   "events": {
     "w02-tue-mob": {
       "eventId": "0uopajt234avo7o7e8o7f2uhcc",
@@ -376,10 +376,10 @@
       "summary": "ICE · Ice Hockey",
       "colorId": "7"
     },
-    "w09-mon-leg": {
+    "w09-mon-full": {
       "eventId": "mncrlijlkgknq49ep6na867rtk",
       "date": "2026-11-16",
-      "summary": "LEG · Leg Strength",
+      "summary": "FULL · Full Body A",
       "colorId": "6"
     },
     "w09-tue-mob": {
@@ -391,37 +391,31 @@
     "w09-tue-run": {
       "eventId": "fknm2jmcm6hbcv3jl020424mlg",
       "date": "2026-11-17",
-      "summary": "RUN · 3 × 8 min Threshold",
+      "summary": "RUN · Easy 30 min",
       "colorId": "9"
     },
-    "w09-wed-choice": {
-      "eventId": "5nq2oa6e3m0tndlctm715q1ejk",
-      "date": "2026-11-18",
-      "summary": "RUN · Easy 35 min or Football",
-      "colorId": "9"
-    },
-    "w09-wed-push": {
+    "w09-wed-full": {
       "eventId": "opfq1o87dp4k8tp2ddvudumfeg",
       "date": "2026-11-18",
-      "summary": "PUSH · Upper Body",
-      "colorId": "4"
+      "summary": "FULL · Full Body B",
+      "colorId": "6"
     },
     "w09-thu-ice": {
       "eventId": "urmg4t91gebls70bgqe6fe81m4",
       "date": "2026-11-19",
-      "summary": "ICE · Ice Hockey",
+      "summary": "ICE · Ice Hockey (optional)",
       "colorId": "7"
     },
-    "w09-fri-pull": {
-      "eventId": "ktnulr73cta6kb2kusmm3ah67g",
-      "date": "2026-11-20",
-      "summary": "PULL · Upper Body",
-      "colorId": "3"
+    "w09-thu-run": {
+      "eventId": "5nq2oa6e3m0tndlctm715q1ejk",
+      "date": "2026-11-19",
+      "summary": "RUN · Easy 30 min + strides",
+      "colorId": "9"
     },
     "w09-sat-long": {
       "eventId": "3olpik3v1kac1ij8nufhb5ln48",
       "date": "2026-11-21",
-      "summary": "LONG · Easy 90 min",
+      "summary": "LONG · Easy 60 min",
       "colorId": "1"
     },
     "w09-sun-ice": {
@@ -430,10 +424,10 @@
       "summary": "ICE · Ice Hockey",
       "colorId": "7"
     },
-    "w10-mon-leg": {
+    "w10-mon-full": {
       "eventId": "e1cu7nrf3cdgskikeq8966ksag",
       "date": "2026-11-23",
-      "summary": "LEG · Leg Strength",
+      "summary": "FULL · Full Body A",
       "colorId": "6"
     },
     "w10-tue-mob": {
@@ -445,37 +439,31 @@
     "w10-tue-run": {
       "eventId": "1m9v84dmmc1e0kscei7gkl2vc8",
       "date": "2026-11-24",
-      "summary": "RUN · 2 × 12 min HM effort",
+      "summary": "RUN · 3 × 6 min Steady",
       "colorId": "9"
     },
-    "w10-wed-choice": {
-      "eventId": "sbhsap47bceq2bg51ftcilkqdo",
-      "date": "2026-11-25",
-      "summary": "RUN · Easy 35–40 min or Football",
-      "colorId": "9"
-    },
-    "w10-wed-push": {
+    "w10-wed-full": {
       "eventId": "m5nogn9qhi6sd0gr91vl5ongfk",
       "date": "2026-11-25",
-      "summary": "PUSH · Upper Body",
-      "colorId": "4"
+      "summary": "FULL · Full Body B",
+      "colorId": "6"
     },
     "w10-thu-ice": {
       "eventId": "p6amk1le42ebbp9k6rsq8g0nbk",
       "date": "2026-11-26",
-      "summary": "ICE · Ice Hockey",
+      "summary": "ICE · Ice Hockey (optional)",
       "colorId": "7"
     },
-    "w10-fri-pull": {
-      "eventId": "areqktv2804o1nq7ukbf8og9us",
-      "date": "2026-11-27",
-      "summary": "PULL · Upper Body",
-      "colorId": "3"
+    "w10-thu-run": {
+      "eventId": "sbhsap47bceq2bg51ftcilkqdo",
+      "date": "2026-11-26",
+      "summary": "RUN · Easy 35 min",
+      "colorId": "9"
     },
     "w10-sat-long": {
       "eventId": "aqa0vl37sgcr6vqmmgtm2r6sjk",
       "date": "2026-11-28",
-      "summary": "LONG · Easy 95–100 min",
+      "summary": "LONG · Easy 80 min",
       "colorId": "1"
     },
     "w10-sun-ice": {
@@ -484,10 +472,10 @@
       "summary": "ICE · Ice Hockey",
       "colorId": "7"
     },
-    "w11-mon-leg": {
+    "w11-mon-full": {
       "eventId": "vlqs7blgia8t7cidgb25bhujkk",
       "date": "2026-11-30",
-      "summary": "LEG · Leg Strength",
+      "summary": "FULL · Full Body A",
       "colorId": "6"
     },
     "w11-tue-mob": {
@@ -499,37 +487,31 @@
     "w11-tue-run": {
       "eventId": "g725dt4m7nu1mrvkjn5bmkarvk",
       "date": "2026-12-01",
-      "summary": "RUN · 3 × 8 min HM effort",
+      "summary": "RUN · 2 × 10 min HM effort",
       "colorId": "9"
     },
-    "w11-wed-push": {
+    "w11-wed-full": {
       "eventId": "65bufbogu9bkpls57h2av9t87g",
       "date": "2026-12-02",
-      "summary": "PUSH · Upper Body",
-      "colorId": "4"
-    },
-    "w11-wed-run": {
-      "eventId": "rg4von42a30g7iiv9usdn6d8h8",
-      "date": "2026-12-02",
-      "summary": "RUN · Easy 25–30 min",
-      "colorId": "9"
+      "summary": "FULL · Full Body B",
+      "colorId": "6"
     },
     "w11-thu-ice": {
       "eventId": "gve1kghvdsi2c572epfls00iac",
       "date": "2026-12-03",
-      "summary": "ICE · Ice Hockey",
+      "summary": "ICE · Ice Hockey (optional)",
       "colorId": "7"
     },
-    "w11-fri-pull": {
-      "eventId": "bh1ijc90fr8shutukstkcohg4c",
-      "date": "2026-12-04",
-      "summary": "PULL · Upper Body",
-      "colorId": "3"
+    "w11-thu-run": {
+      "eventId": "rg4von42a30g7iiv9usdn6d8h8",
+      "date": "2026-12-03",
+      "summary": "RUN · Easy 30 min",
+      "colorId": "9"
     },
     "w11-sat-long": {
       "eventId": "r2rqrmj7qpf69t4966vp73rr9g",
       "date": "2026-12-05",
-      "summary": "LONG · Easy 65–70 min",
+      "summary": "LONG · Easy 65 min, last 10 at HM effort",
       "colorId": "1"
     },
     "w11-sun-ice": {
@@ -538,10 +520,10 @@
       "summary": "ICE · Ice Hockey",
       "colorId": "7"
     },
-    "w12-mon-leg": {
+    "w12-mon-full": {
       "eventId": "gmuuc676abfkbfp29s7votkoas",
       "date": "2026-12-07",
-      "summary": "LEG · Leg Strength",
+      "summary": "FULL · Full Body A",
       "colorId": "6"
     },
     "w12-tue-mob": {
@@ -556,29 +538,17 @@
       "summary": "RUN · Easy 30 min + strides",
       "colorId": "9"
     },
-    "w12-wed-push": {
-      "eventId": "tfgjpigvhj0ai8h1b1b7hi70bs",
-      "date": "2026-12-09",
-      "summary": "PUSH · Upper Body",
-      "colorId": "4"
-    },
-    "w12-wed-run": {
-      "eventId": "r5rq188g948sup29k6u0etca6o",
-      "date": "2026-12-09",
-      "summary": "RUN · Very easy 20 min",
-      "colorId": "9"
-    },
     "w12-thu-ice": {
       "eventId": "qa51o05cnhfrg9q3i49bb9umio",
       "date": "2026-12-10",
-      "summary": "ICE · Ice Hockey",
+      "summary": "ICE · Ice Hockey (optional)",
       "colorId": "7"
     },
-    "w12-fri-pull": {
-      "eventId": "t7qq6hftqdr9eo2kc3ot6ddo38",
-      "date": "2026-12-11",
-      "summary": "PULL · Upper Body",
-      "colorId": "3"
+    "w12-thu-run": {
+      "eventId": "r5rq188g948sup29k6u0etca6o",
+      "date": "2026-12-10",
+      "summary": "RUN · Very easy 20 min",
+      "colorId": "9"
     },
     "w12-sat-race": {
       "eventId": "rbjsdu4mmr4hbf4gkqemov7e70",

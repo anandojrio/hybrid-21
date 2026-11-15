@@ -12,7 +12,9 @@ export interface ExerciseUsage {
 const TEMPLATE_LABEL: Record<string, string> = {
   'leg-intro': 'LEG · week 1',
   'leg-base': 'LEG · week 2',
-  'leg-full': 'LEG · weeks 3–12',
+  'leg-full': 'LEG · weeks 3–8',
+  'full-a': 'FULL · A (Mon)',
+  'full-b': 'FULL · B (Wed)',
   push: 'PUSH',
   pull: 'PULL',
   'mob-a': 'MOB · Core A',

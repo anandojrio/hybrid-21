@@ -105,7 +105,10 @@ const strides = (min: number, max: number, optional: boolean): RunSegment => ({
   optional,
 })
 
-/** Weeks 1–3 ran Tue/Thu/Sat; from week 4 the midweek run is on Wednesday (hockey moved to Thursday). */
+/**
+ * Weeks 1–3 and 9–12 run Tue/Thu/Sat; weeks 4–8 had the midweek run on Wednesday
+ * (hockey on Thursday). From week 9 the plan is full-body gym Mon/Wed and runs Tue/Thu/Sat.
+ */
 export type RunSlot = 'tue' | 'wed' | 'thu' | 'sat'
 
 export interface RunPlanEntry {
@@ -432,30 +435,29 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
     },
   },
 
-  // Week 9 — Start race-specific block
+  // Week 9 — Return after travel (Oct 23 – Nov 13 away). From here: runs Tue/Thu/Sat.
   {
     week: 9,
     slot: 'tue',
     date: '2026-11-17',
-    title: '3 × 8 min Threshold',
+    title: 'Easy 30 min',
     run: {
-      prescription:
-        '12 min easy + 3 × 8 min controlled threshold at 164–175 bpm, 3 min easy between + 10 min easy',
-      primaryIntensity: 'threshold',
-      segments: intervals(12, 3, 8, 'threshold', 3, 10),
-      hr: r(164, 175),
+      prescription: '30 min easy at 130–145 bpm',
+      primaryIntensity: 'easy',
+      segments: [easy(30)],
+      hr: EASY_HR,
+      conditionalNote: 'First run back after three weeks away: keep it fully conversational.',
     },
   },
   {
     week: 9,
-    slot: 'wed',
-    date: '2026-11-18',
-    title: 'Easy 35 min',
-    orSoccer: true,
+    slot: 'thu',
+    date: '2026-11-19',
+    title: 'Easy 30 min + strides',
     run: {
-      prescription: '35 min easy at 130–145 bpm, or football',
+      prescription: '30 min easy + 4 × 15 s relaxed strides',
       primaryIntensity: 'easy',
-      segments: [easy(35)],
+      segments: [easy(30), strides(4, 4, false)],
       hr: EASY_HR,
     },
   },
@@ -463,39 +465,39 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
     week: 9,
     slot: 'sat',
     date: '2026-11-21',
-    title: 'Easy 90 min',
+    title: 'Easy 60 min',
     run: {
-      prescription: '90 min easy at 130–145 bpm',
+      prescription: '60 min easy at 130–145 bpm',
       primaryIntensity: 'easy',
-      segments: [easy(90)],
+      segments: [easy(60)],
       hr: EASY_HR,
+      conditionalNote: 'Walking 30–60 s is fine if HR drifts above 145.',
     },
   },
 
-  // Week 10 — Peak week
+  // Week 10 — Build (the biggest week)
   {
     week: 10,
     slot: 'tue',
     date: '2026-11-24',
-    title: '2 × 12 min HM effort',
+    title: '3 × 6 min Steady',
     run: {
       prescription:
-        '12 min easy + 2 × 12 min HM effort at 158–170 bpm, 4 min easy between + 10 min easy',
-      primaryIntensity: 'hmEffort',
-      segments: intervals(12, 2, 12, 'hmEffort', 4, 10),
-      hr: r(158, 170),
+        '10 min easy + 3 × 6 min steady at 146–158 bpm, 2 min easy between + 10 min easy',
+      primaryIntensity: 'steady',
+      segments: intervals(10, 3, 6, 'steady', 2, 10),
+      hr: r(146, 158),
     },
   },
   {
     week: 10,
-    slot: 'wed',
-    date: '2026-11-25',
-    title: 'Easy 35–40 min',
-    orSoccer: true,
+    slot: 'thu',
+    date: '2026-11-26',
+    title: 'Easy 35 min',
     run: {
-      prescription: '35–40 min easy, or football',
+      prescription: '35 min easy at 130–145 bpm',
       primaryIntensity: 'easy',
-      segments: [easy(35, 40)],
+      segments: [easy(35)],
       hr: EASY_HR,
     },
   },
@@ -503,37 +505,39 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
     week: 10,
     slot: 'sat',
     date: '2026-11-28',
-    title: 'Easy 95–100 min',
+    title: 'Easy 80 min',
     run: {
-      prescription: '95–100 min easy; final 10 min steady only if fresh',
+      prescription: '80 min easy at 130–145 bpm',
       primaryIntensity: 'easy',
-      segments: [easy(95, 100)],
+      segments: [easy(80)],
       hr: EASY_HR,
+      conditionalNote: 'Longest run before the race. Practise race-day drinking and breakfast.',
     },
   },
 
-  // Week 11 — Reduce volume
+  // Week 11 — Sharpen
   {
     week: 11,
     slot: 'tue',
     date: '2026-12-01',
-    title: '3 × 8 min HM effort',
+    title: '2 × 10 min HM effort',
     run: {
-      prescription: '12 min easy + 3 × 8 min HM effort, 3 min easy between + 10 min easy',
+      prescription:
+        '12 min easy + 2 × 10 min HM effort at 158–170 bpm, 3 min easy between + 10 min easy',
       primaryIntensity: 'hmEffort',
-      segments: intervals(12, 3, 8, 'hmEffort', 3, 10),
+      segments: intervals(12, 2, 10, 'hmEffort', 3, 10),
       hr: r(158, 170),
     },
   },
   {
     week: 11,
-    slot: 'wed',
-    date: '2026-12-02',
-    title: 'Easy 25–30 min',
+    slot: 'thu',
+    date: '2026-12-03',
+    title: 'Easy 30 min',
     run: {
-      prescription: '25–30 min easy',
+      prescription: '30 min easy at 130–145 bpm',
       primaryIntensity: 'easy',
-      segments: [easy(25, 30)],
+      segments: [easy(30)],
       hr: EASY_HR,
     },
   },
@@ -541,12 +545,14 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
     week: 11,
     slot: 'sat',
     date: '2026-12-05',
-    title: 'Easy 65–70 min',
+    title: 'Easy 65 min, last 10 at HM effort',
     run: {
-      prescription: '65–70 min easy',
+      prescription: '55 min easy + final 10 min at HM effort (158–170 bpm)',
       primaryIntensity: 'easy',
-      segments: [easy(65, 70)],
+      segments: [easy(55), { kind: 'continuous', intensity: 'hmEffort', minutes: r(10) }],
       hr: EASY_HR,
+      conditionalNote:
+        'Only the last 10 minutes at race effort; stop the faster part if form fades.',
     },
   },
 
@@ -564,8 +570,8 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
   },
   {
     week: 12,
-    slot: 'wed',
-    date: '2026-12-09',
+    slot: 'thu',
+    date: '2026-12-10',
     title: 'Very easy 20 min',
     offAllowed: true,
     run: {
@@ -584,6 +590,8 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
       primaryIntensity: 'hmEffort',
       segments: [],
       distanceKm: 21.0975,
+      conditionalNote:
+        'Start slower than you think: the longest training run was 80 min. Walk briefly at aid stations if needed.',
     },
   },
 ]

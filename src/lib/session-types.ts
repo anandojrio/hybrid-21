@@ -3,6 +3,7 @@ import {
   Dumbbell,
   Goal,
   Medal,
+  PersonStanding,
   Rotate3d,
   Route,
   Snowflake,
@@ -40,6 +41,7 @@ const meta = (
 /** Lucide has no ice-hockey icon; ICE uses a snowflake as a simple stand-in. */
 export const SESSION_TYPE_META: Record<SessionType, SessionTypeMeta> = {
   leg: meta('leg', 'Leg strength', Weight),
+  full: meta('full', 'Full body strength', PersonStanding),
   run: meta('run', 'Run', SportShoe),
   long: meta('long', 'Long run', Route),
   ice: meta('ice', 'Ice hockey', Snowflake),

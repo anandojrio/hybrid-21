@@ -28,7 +28,7 @@ describe('library content', () => {
   it('lists where an exercise is used with prescription and rest', () => {
     const squat = exerciseUsage('back-squat')
     expect(squat).toContainEqual({
-      workout: 'LEG · weeks 3–12',
+      workout: 'LEG · weeks 3–8',
       section: 'Workout',
       prescription: '3 × 4–6 at RIR 2–3',
       rest: '2.5–4 min',

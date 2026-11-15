@@ -12,6 +12,7 @@ import { isIsoDate, todayIso } from '../src/lib/dates'
 /** Google Calendar event colorIds, closest match to each session type color. */
 const GOOGLE_COLOR_ID: Record<string, string> = {
   leg: '6', // Tangerine
+  full: '6', // Tangerine
   run: '9', // Blueberry
   long: '1', // Lavender
   race: '11', // Tomato

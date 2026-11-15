@@ -28,7 +28,12 @@ export function matchesFilter(
     case 'running':
       return session.type === 'run' || session.type === 'long' || session.type === 'race'
     case 'gym':
-      return session.type === 'leg' || session.type === 'push' || session.type === 'pull'
+      return (
+        session.type === 'leg' ||
+        session.type === 'full' ||
+        session.type === 'push' ||
+        session.type === 'pull'
+      )
     case 'ice':
       return session.type === 'ice'
     case 'football':
