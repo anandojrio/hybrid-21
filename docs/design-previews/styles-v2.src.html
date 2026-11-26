@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid 21 — blends, session types, logo</title>
+<style>
+@font-face { font-family: 'Clash'; src: url(fonts/ClashDisplay-Variable.woff2) format('woff2'); font-weight: 200 700; }
+@font-face { font-family: 'League Gothic'; src: url(fonts/LeagueGothic-Regular.woff2) format('woff2'); }
+@font-face { font-family: 'Chunk'; src: url(fonts/ChunkFive-Regular.woff2) format('woff2'); }
+:root { --amber:#FFB001; --red:#CB0101; --navy:#1A2D72; --black:#000;
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--sys); background: #E6E7EC; color: #000; padding: 32px 24px 56px; }
+h1.page { font: 600 28px/1.1 'Clash', sans-serif; margin-bottom: 6px; }
+h2.sec { font: 600 22px 'Clash', sans-serif; margin: 44px 0 6px; }
+p.lead { max-width: 72ch; color: #333; margin-bottom: 24px; line-height: 1.45; }
+.row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+figure { width: 320px; }
+figcaption { margin-bottom: 10px; min-height: 58px; }
+figcaption b { display: block; font: 600 18px 'Clash', sans-serif; }
+figcaption span { font-size: 13px; color: #444; line-height: 1.35; display: block; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- phone skeleton (shared markup, themed per blend) ---------- */
+.phone { position: relative; width: 320px; height: 660px; border-radius: 40px; overflow: hidden; border: 8px solid #000; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 0 92px; z-index: 1; }
+.hero { padding: 42px 16px 12px; }
+.hero .date { font-size: 14px; }
+.hero h3 { margin-top: 6px; }
+.pad { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.d { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 7px; border-radius: 12px; font-size: 11px; }
+.d b { font-size: 15px; }
+.t { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; }
+.t svg.i { width: 15px; height: 15px; }
+.t.str { background: var(--navy); color: #fff; }
+.t.car { background: var(--amber); color: #000; }
+.t.ice { background: #000; color: var(--amber); }
+.t.mob { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.t.off { background: transparent; color: #8A8FA3; }
+.sess { display: flex; align-items: flex-end; gap: 12px; }
+.sess .meta b { display: block; font-size: 17px; }
+.sess .meta span { font-size: 14px; }
+.list > div { display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 15px; }
+.list small { display: block; font-size: 13px; opacity: .75; }
+.list .v { margin-left: auto; text-align: right; white-space: nowrap; }
+.nav { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 60px; display: flex; justify-content: space-around; align-items: center; z-index: 2; }
+.nav span { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+
+/* ---------- A · Scoreboard: Swiss blocks, 80s stripe, glass nav ---------- */
+.A { background: #FFF3D9; }
+.A .hero { background: var(--navy); color: #fff; border-radius: 0 0 28px 28px; }
+.A .hero h3 { font: 400 50px/0.9 'League Gothic', sans-serif; letter-spacing: .01em; }
+.A .stripe { height: 6px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--amber) 0 55%, var(--red) 55% 78%, #fff 78%); }
+.A .d { background: #fff; }
+.A .d.today { box-shadow: inset 0 0 0 2.5px var(--red); }
+.A .sess { background: var(--amber); border-radius: 24px; padding: 14px 18px; }
+.A .sess .big { font: 400 80px/0.78 'League Gothic', sans-serif; }
+.A .list { background: #fff; border-radius: 18px; }
+.A .list > div + div { border-top: 1px solid #F0E2BE; }
+.A .list .v b { font: 400 26px/1 'League Gothic', sans-serif; }
+.A .nav { border-radius: 30px; background: rgba(26,45,114,.8); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+.A .nav .on { background: var(--amber); color: #000; }
+
+/* ---------- B · Frost: light glass over soft palette shapes, Swiss type ---------- */
+.B { background: #EEF0F7; color: var(--navy); }
+.B .shape { position: absolute; border-radius: 40px; filter: blur(30px); opacity: .85; }
+.B .s1 { width: 220px; height: 200px; background: var(--amber); top: -40px; right: -60px; }
+.B .s2 { width: 200px; height: 140px; background: var(--red); bottom: 130px; left: -110px; opacity: .45; }
+.B .hero h3 { font: 600 40px/0.95 'Clash', sans-serif; letter-spacing: -0.01em; }
+.B .glass { background: rgba(255,255,255,.55); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); }
+.B .week { border-radius: 20px; padding: 6px; }
+.B .d.today { background: var(--navy); color: #fff; }
+.B .sess, .B .list { background: #fff; border-radius: 22px; }
+.B .sess { padding: 14px 18px; }
+.B .sess .big { font: 600 64px/0.85 'Clash', sans-serif; }
+.B .list > div + div { border-top: 1px solid #E3E6F0; }
+.B .list .v b { font: 600 22px 'Clash', sans-serif; }
+.B .nav { border-radius: 30px; color: var(--navy); }
+.B .nav .on { background: var(--amber); color: #000; }
+
+/* ---------- C · Varsity: 80s slab title, hard shadows, Swiss grid underneath ---------- */
+.C { background: #FFEFC2; color: var(--navy); }
+.C .bands { position: absolute; top: 0; left: 0; right: 0; height: 24px; background: linear-gradient(var(--amber) 0 33%, var(--red) 33% 66%, var(--navy) 66%); }
+.C .hero { padding-top: 40px; }
+.C .hero h3 { font: 400 36px/0.95 'Chunk', serif; text-shadow: 3px 3px 0 var(--amber); }
+.C .d { background: #fff; border: 2px solid var(--navy); border-radius: 9px; box-shadow: 2px 2px 0 var(--navy); }
+.C .d.today { background: var(--red); color: #fff; }
+.C .card { background: #fff; border: 3px solid var(--navy); border-radius: 14px; box-shadow: 5px 5px 0 var(--navy); }
+.C .sess { padding: 12px 14px 8px; }
+.C .sess .big { font: 400 82px/0.78 'League Gothic', sans-serif; color: var(--red); }
+.C .list > div { border-top: 2px dashed #F0D48A; }
+.C .list .v b { font: 400 26px/1 'League Gothic', sans-serif; }
+.C .locker { background: var(--amber); border: 3px solid var(--navy); border-radius: 12px; box-shadow: 4px 4px 0 var(--navy); display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-weight: 600; }
+.C .locker b { margin-left: auto; font: 400 34px/1 'League Gothic', sans-serif; }
+.C .nav { left: 0; right: 0; bottom: 0; height: 78px; padding-bottom: 12px; background: var(--navy); color: #fff; border-top: 5px solid var(--red); box-shadow: 0 -10px 0 var(--amber); }
+.C .nav .on { background: var(--amber); color: var(--navy); border-radius: 10px; }
+
+/* ---------- D · Swiss + Memphis accents: strict grid, geometry only where it means something ---------- */
+.D { background: #F3F4F9; color: #000; }
+.D .hero h3 { font: 700 38px/0.9 'Clash', sans-serif; letter-spacing: -0.02em; }
+.D .squiggle { display: block; margin-top: 4px; }
+.D .d { gap: 4px; }
+.D .d b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.D .d.today b { background: var(--amber); box-shadow: 0 0 0 2px #000; }
+.D .t { border-radius: 50%; }
+.D .sess { background: #000; color: #fff; border-radius: 24px 24px 24px 6px; padding: 14px 18px; }
+.D .sess .big { font: 700 54px/0.85 'Clash', sans-serif; color: var(--amber); }
+.D .list { background: #fff; border: 2.5px solid #000; border-radius: 18px; box-shadow: 5px 5px 0 var(--amber); }
+.D .list > div + div { border-top: 1.5px solid #000; }
+.D .list .v b { font: 700 20px 'Clash', sans-serif; }
+.D .pill { align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; border: 2.5px solid #000; border-radius: 999px; padding: 7px 14px; background: var(--red); color: #fff; font-weight: 700; box-shadow: 3px 3px 0 var(--navy); }
+.D .nav { background: #000; color: #fff; border-radius: 22px; }
+.D .nav .on { background: var(--amber); color: #000; border-radius: 12px; }
+
+/* ---------- session-type system ---------- */
+.panel { background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 28px; }
+.fam { display: flex; gap: 12px; align-items: flex-start; }
+.fam .t { width: 44px; height: 44px; border-radius: 12px; }
+.fam .t svg.i { width: 22px; height: 22px; }
+.fam b { font: 600 17px 'Clash', sans-serif; display: block; }
+.fam span { font-size: 14px; color: #333; line-height: 1.35; }
+.status { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+
+/* ---------- logo ---------- */
+.logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; max-width: 1240px; }
+.lg { border-radius: 22px; padding: 18px; min-height: 230px; display: flex; flex-direction: column; }
+.lg .art { flex: 1; display: grid; place-items: center; }
+.lg p { font-size: 13px; line-height: 1.35; margin-top: 10px; }
+.lg p b { font: 600 15px 'Clash', sans-serif; display: block; }
+.emb { width: 180px; height: 102px; }
+.icons { display: flex; gap: 12px; align-items: flex-end; }
+.appicon { width: 64px; height: 64px; border-radius: 15px; display: grid; place-items: center; overflow: hidden; position: relative; }
+.wm { white-space: nowrap; font: 400 46px/0.9 'League Gothic', sans-serif; letter-spacing: .02em; color: var(--navy); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!--EMBLEM-->
+  <symbol id="today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="plan" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="stats" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17v-7M13 17V6M18 17v-4"/></symbol>
+  <symbol id="lib" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="db" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="ice" viewBox="0 0 24 24"><path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/></symbol>
+  <symbol id="mob" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="rest" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+  <symbol id="run" viewBox="0 0 24 24"><path d="M4 16h16v3H4zM4 16l2-9 5 2 3 4 6 1v2"/></symbol>
+  <symbol id="sq" viewBox="0 0 120 20"><path d="M3 10 Q12 1 21 10 T39 10 T57 10 T75 10 T93 10 T111 10" fill="none" stroke="#CB0101" stroke-width="5" stroke-linecap="round"/></symbol>
+</svg>
+
+<h1 class="page">Hybrid 21 — blends, session types, logo</h1>
+<p class="lead">Four blends of the same Monday 30 Nov gym day (Push, first session back), with the week strip, the first exercises and the gym-locker field. Every blend uses one shared session-type system built from the brand palette instead of a colour per workout.</p>
+
+<div class="row">
+<!--PHONES-->
+</div>
+
+<h2 class="sec">Session types in the brand palette</h2>
+<p class="lead">Four families instead of nine colours. Within a family the icon and the slug tell sessions apart; colour is never the only signal. Red is kept for one job only: today, the primary action and the knee-pain rule.</p>
+<div class="panel">
+  <div class="fam"><span class="t str"><svg class="i"><use href="#db"/></svg></span><div><b>Strength · navy</b><span>FULL, LEG-K A/B, PUSH, PULL</span></div></div>
+  <div class="fam"><span class="t car"><svg class="i"><use href="#bike"/></svg></span><div><b>Cardio · amber</b><span>BIKE, RUN (walk–jog tests)</span></div></div>
+  <div class="fam"><span class="t ice"><svg class="i"><use href="#ice"/></svg></span><div><b>Ice · black with amber</b><span>ICE: test skates and IIHF Division IIB</span></div></div>
+  <div class="fam"><span class="t mob"><svg class="i"><use href="#mob"/></svg></span><div><b>Mobility · navy outline</b><span>MOB + Core A/B, knee routine</span></div></div>
+  <div class="status"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Planned</div>
+  <div class="status"><svg class="i" viewBox="0 0 24 24" style="fill:#1A2D72;stroke:#1A2D72"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6" stroke="#fff"/></svg>Completed</div>
+  <div class="status"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#FFB001" stroke="none"/></svg>Modified (half filled)</div>
+  <div class="status"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 22 20H2z"/><path d="M12 10v4M12 17v.5"/></svg>Skipped (triangle)</div>
+</div>
+
+<h2 class="sec">Logo</h2>
+<p class="lead">Left: the existing emblem recoloured into the new palette. Right: three new directions built from the same ideas as the app — the stacked palette blocks, the scoreboard numbers and the sportswear stripe.</p>
+<div class="logos">
+  <div class="lg" style="background:#FFF3D9"><div class="art"><svg class="emb" style="--e1:#FFB001;--e2:#1A2D72"><use href="#emblem"/></svg></div><p><b>Emblem · amber + navy</b>Closest to the original: green facets become amber, blue becomes navy.</p></div>
+  <div class="lg" style="background:#1A2D72;color:#fff"><div class="art"><svg class="emb" style="--e1:#FFB001;--e2:#CB0101"><use href="#emblem"/></svg></div><p><b>Emblem on navy</b>Amber body with red facets, for dark surfaces and the Settings card.</p></div>
+  <div class="lg" style="background:#000;color:#fff"><div class="art"><div class="icons">
+    <div class="appicon" style="background:#1A2D72"><svg style="width:52px;height:30px;--e1:#FFB001;--e2:#fff"><use href="#emblem"/></svg></div>
+    <div class="appicon" style="background:#FFB001"><svg style="width:52px;height:30px;--e1:#1A2D72;--e2:#CB0101"><use href="#emblem"/></svg></div>
+    <div class="appicon" style="background:#000"><svg style="width:52px;height:30px;--e1:#FFB001;--e2:#CB0101"><use href="#emblem"/></svg></div>
+  </div></div><p><b>Emblem as app icon</b>Three tile options at iPhone home-screen size.</p></div>
+
+  <div class="lg" style="background:#000;color:#fff"><div class="art">
+    <div class="icons">
+      <svg width="112" height="112" viewBox="0 0 112 112" aria-label="Blocks icon"><rect width="112" height="112" rx="26" fill="#000"/><rect x="8" y="8" width="96" height="54" rx="18" fill="#FFB001"/><rect x="8" y="64" width="96" height="16" rx="8" fill="#CB0101"/><rect x="8" y="82" width="96" height="22" rx="10" fill="#1A2D72"/><text x="56" y="55" text-anchor="middle" font-family="League Gothic" font-size="46" fill="#000">H21</text></svg>
+      <svg width="64" height="64" viewBox="0 0 112 112"><rect width="112" height="112" rx="26" fill="#000"/><rect x="8" y="8" width="96" height="54" rx="18" fill="#FFB001"/><rect x="8" y="64" width="96" height="16" rx="8" fill="#CB0101"/><rect x="8" y="82" width="96" height="22" rx="10" fill="#1A2D72"/><text x="56" y="55" text-anchor="middle" font-family="League Gothic" font-size="46" fill="#000">H21</text></svg>
+    </div></div><p><b>New · Blocks</b>Your palette image as the icon: amber block with H21, red band, navy base. Matches the Swiss/Scoreboard screens.</p></div>
+
+  <div class="lg" style="background:#FFF3D9"><div class="art"><div>
+    <div style="display:flex;align-items:center;gap:10px"><svg style="width:70px;height:40px;--e1:#FFB001;--e2:#1A2D72"><use href="#emblem"/></svg><span class="wm">HYBRID 21</span></div>
+    <div style="height:7px;margin-top:6px;border-radius:4px;background:linear-gradient(90deg,#FFB001 0 50%,#CB0101 50% 75%,#1A2D72 75%)"></div>
+  </div></div><p><b>New · Scoreboard wordmark</b>Emblem + League Gothic wordmark on the brand stripe, for the Today hero and splash.</p></div>
+
+  <div class="lg" style="background:#EEF0F7"><div class="art"><div class="icons">
+    <svg width="112" height="112" viewBox="0 0 112 112" aria-label="Puck badge"><circle cx="56" cy="56" r="54" fill="#000"/><circle cx="56" cy="56" r="46" fill="none" stroke="#FFB001" stroke-width="4"/><rect x="20" y="79" width="72" height="5" fill="#CB0101"/><rect x="26" y="86" width="60" height="5" fill="#1A2D72"/><text x="56" y="74" text-anchor="middle" font-family="League Gothic" font-size="42" fill="#FFB001">21</text><text x="56" y="34" text-anchor="middle" font-family="Clash" font-weight="600" font-size="9" letter-spacing="2.5" fill="#fff">HYBRID</text></svg>
+    <svg width="112" height="112" viewBox="0 0 112 112" aria-label="Stripe H"><rect width="112" height="112" rx="26" fill="#1A2D72"/><rect x="26" y="24" width="18" height="64" rx="5" fill="#fff"/><rect x="68" y="24" width="18" height="64" rx="5" fill="#fff"/><rect x="26" y="46" width="60" height="10" fill="#FFB001"/><rect x="26" y="58" width="60" height="6" fill="#CB0101"/></svg>
+  </div></div><p><b>New · Puck badge / Stripe H</b>Hockey-puck crest with scoreboard 21, or a bare H whose crossbar is the brand stripe. Both read at 29 px.</p></div>
+</div>
+</body>
+</html>

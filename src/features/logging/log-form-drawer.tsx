@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { SessionType } from '@/domain/types'
-import { SESSION_TYPE_META } from '@/lib/session-types'
-import { typeTheme } from '@/lib/type-theme'
+import { familyStyle, SESSION_TYPE_META } from '@/lib/session-types'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -67,20 +66,17 @@ export function LogFormDrawer({
         }}
         repositionInputs={false}
       >
-        <DrawerContent
-          className="bg-page mx-auto h-[calc(100dvh-env(safe-area-inset-top)-12px)] max-h-none max-w-(--app-max-width) rounded-t-[28px] border-none"
-          style={typeTheme(type)}
-        >
+        <DrawerContent className="bg-page mx-auto h-[calc(100dvh-env(safe-area-inset-top)-12px)] max-h-none max-w-(--app-max-width) rounded-t-[28px] border-none">
           <DrawerHeader
             className="mx-4 mt-3 mb-2 flex-row items-start justify-between gap-2 rounded-3xl p-4"
-            style={{ backgroundColor: meta.color, color: meta.foreground }}
+            style={familyStyle(meta.type)}
           >
             <div className="min-w-0">
               <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide">
                 <Icon aria-hidden className="size-4" strokeWidth={2.25} />
                 {meta.slug}
               </p>
-              <DrawerTitle className="font-display text-2xl leading-tight font-bold text-current">
+              <DrawerTitle className="font-display text-[34px] leading-[0.9] font-normal tracking-[0.01em] text-current uppercase">
                 {title}
               </DrawerTitle>
               <DrawerDescription className="text-current opacity-85">

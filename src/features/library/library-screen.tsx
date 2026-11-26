@@ -46,7 +46,7 @@ export default function LibraryScreen() {
       <div
         role="group"
         aria-label="Filter library"
-        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1"
+        className="-mx-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-3 pb-1"
       >
         {LIBRARY_FILTERS.map((f) => (
           <button
@@ -56,7 +56,7 @@ export default function LibraryScreen() {
             onClick={() => update({ filter: f.id })}
             className={cn(
               'h-11 shrink-0 rounded-full px-4 text-[15px] font-medium',
-              filter === f.id ? 'bg-charcoal text-ink-inverse' : 'bg-surface text-ink',
+              filter === f.id ? 'bg-navy text-ink-inverse' : 'bg-surface text-ink',
             )}
           >
             {f.label}

@@ -27,7 +27,7 @@ export function DotMatrixChart({
   highlightIndex,
   summary,
   filledColor = 'var(--ink-inverse)',
-  highlightColor = 'var(--mint)',
+  highlightColor = 'var(--amber)',
   emptyColor = 'rgb(255 255 255 / 0.18)',
   className,
 }: DotMatrixChartProps) {

@@ -1,151 +1,126 @@
 /*
- * Hybrid 21 design tokens. Single source for colors, radius, type and motion.
- * Palette: owner reference (docs/design-references/palette.jpg). Light theme only.
- * Contrast of every text/background pair below is verified in src/styles/tokens.test.ts.
+ * Hybrid 21 design tokens — redesign A "Scoreboard" (2026-11-26).
+ * Source of truth: docs/design-previews/ (README.md, styles-v2.src.html blend `.A`).
+ * Light theme only. Contrast of every text/background pair is verified in tokens.test.ts.
  */
+@font-face {
+  font-family: 'League Gothic';
+  src: url('../assets/fonts/LeagueGothic-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Clash';
+  src: url('../assets/fonts/ClashDisplay-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+
 :root {
-  /* Brand palette */
-  --cool-white: #d7e8fa;
-  --charcoal: #272b3a;
-  --mint: #5df9c0;
-  --ocean: #3b1eff;
+  /* Brand palette (owner image) */
+  --amber: #ffb001;
+  --red: #cb0101;
+  --navy: #1a2d72;
+  --black: #000000;
+  --white: #ffffff;
+
+  /* Blend A surfaces */
+  --ground: #fff3d9;
+  --divider: #f0e2be;
 
   /* Surfaces and ink */
-  --page: var(--cool-white);
-  --surface: #f3f8fe;
-  --surface-2: #e6f0fb;
-  --separator: #c3d6ec;
-  --ink: var(--charcoal);
-  --ink-muted: #4a5068;
-  --ink-inverse: #f3f8fe;
-  --danger: #c4231a;
+  --page: var(--ground);
+  --surface: var(--white);
+  --surface-2: var(--ground);
+  --separator: var(--divider);
+  --ink: var(--black);
+  /* Secondary text: black at 75% (the previews' `small { opacity: .75 }`). */
+  --ink-muted: #000000bf;
+  --ink-inverse: var(--white);
+  /* Red has one job: today, the primary action and the knee-pain rule. */
+  --danger: var(--red);
+
+  /* Theme slots used by controls, section titles and notes */
+  --theme-accent: var(--navy);
+  --theme-accent-fg: var(--white);
+  --theme-strong: var(--navy);
+  --theme-strong-fg: var(--white);
+  --theme-ink: var(--navy);
+
+  /* Session families: fill + foreground (+ outline for mobility) */
+  --fam-strength: var(--navy);
+  --fam-strength-fg: var(--white);
+  --fam-cardio: var(--amber);
+  --fam-cardio-fg: var(--black);
+  --fam-ice: var(--black);
+  --fam-ice-fg: var(--amber);
+  --fam-mob: var(--white);
+  --fam-mob-fg: var(--navy);
+  --fam-race: var(--red);
+  --fam-race-fg: var(--white);
+
+  --type-leg: var(--fam-strength);
+  --type-leg-fg: var(--fam-strength-fg);
+  --type-full: var(--fam-strength);
+  --type-full-fg: var(--fam-strength-fg);
+  --type-push: var(--fam-strength);
+  --type-push-fg: var(--fam-strength-fg);
+  --type-pull: var(--fam-strength);
+  --type-pull-fg: var(--fam-strength-fg);
+  --type-bike: var(--fam-cardio);
+  --type-bike-fg: var(--fam-cardio-fg);
+  --type-run: var(--fam-cardio);
+  --type-run-fg: var(--fam-cardio-fg);
+  --type-long: var(--fam-cardio);
+  --type-long-fg: var(--fam-cardio-fg);
+  --type-ice: var(--fam-ice);
+  --type-ice-fg: var(--fam-ice-fg);
+  --type-soc: var(--fam-ice);
+  --type-soc-fg: var(--fam-ice-fg);
+  --type-mob: var(--fam-mob);
+  --type-mob-fg: var(--fam-mob-fg);
+  --type-race: var(--fam-race);
+  --type-race-fg: var(--fam-race-fg);
+
+  /* Status shapes (see status-marker.tsx) */
+  --status-completed: var(--navy);
+  --status-modified: var(--amber);
+  --status-modified-fg: var(--black);
 
   /*
-   * Theme slots. Brand screens use these defaults; a screen about one session overrides
-   * them with that session type's colors (src/lib/type-theme.ts).
+   * Charts: navy + amber series (prompt), HR zones as one navy ramp.
+   * Dataviz validator: CVD ΔE 50, normal ΔE 56.5 (pass); lightness band FAIL and amber
+   * 1.83:1 on white (WARN) because both are fixed brand colors. Relief: every chart has a
+   * legend, a "Show data" table and a screen-reader summary; amber lines are never alone.
    */
-  --theme-accent: var(--ocean);
-  --theme-accent-fg: #ffffff;
-  --theme-strong: var(--charcoal);
-  --theme-strong-fg: var(--ink-inverse);
-  --theme-ink: var(--ocean);
+  --chart-series-1: var(--navy);
+  --chart-series-2: var(--amber);
+  --chart-grid: var(--divider);
+  /* Validated with the dataviz script (ordinal, on white): light end 2.28:1, all checks pass. */
+  --chart-zone-1: color-mix(in srgb, var(--navy) 40%, var(--white));
+  --chart-zone-2: color-mix(in srgb, var(--navy) 55%, var(--white));
+  --chart-zone-3: color-mix(in srgb, var(--navy) 70%, var(--white));
+  --chart-zone-4: color-mix(in srgb, var(--navy) 85%, var(--white));
+  --chart-zone-5: var(--navy);
 
-  /* Session types: fill + readable foreground */
-  --type-leg: #ff9f1c;
-  --type-leg-fg: #4a2a00;
-  /* FULL (full body, from week 9) reuses the LEG orange: LEG no longer appears then. */
-  --type-full: var(--type-leg);
-  --type-full-fg: var(--type-leg-fg);
-  --type-run: #3b1eff;
-  --type-run-fg: #ffffff;
-  --type-long: #1e0f99;
-  --type-long-fg: #ffffff;
-  --type-race: #ff4d3d;
-  --type-race-fg: #3a0a05;
-  --type-ice: #26c6f5;
-  --type-ice-fg: #063b4d;
-  --type-push: #ff5fa8;
-  --type-push-fg: #4a0b28;
-  --type-pull: #7c4deb;
-  --type-pull-fg: #ffffff;
-  --type-mob: #5df9c0;
-  --type-mob-fg: #0b4a38;
-  --type-soc: #c8f53b;
-  --type-soc-fg: #2f3d00;
-
-  /* Session themes: page, surfaces and inks for screens about one session (AA-checked) */
-  --type-leg-page: #f1e6d8;
-  --type-leg-surface: #fff9f1;
-  --type-leg-surface-2: #fff3e1;
-  --type-leg-separator: #f3d9b4;
-  --type-leg-ink: #6c5030;
-  --type-leg-ink-muted: #6c615c;
-  --type-full-page: var(--type-leg-page);
-  --type-full-surface: var(--type-leg-surface);
-  --type-full-surface-2: var(--type-leg-surface-2);
-  --type-full-separator: var(--type-leg-separator);
-  --type-full-ink: var(--type-leg-ink);
-  --type-full-ink-muted: var(--type-leg-ink-muted);
-  --type-run-page: #d1d2fc;
-  --type-run-surface: #f3f2ff;
-  --type-run-surface-2: #e6e2ff;
-  --type-run-separator: #b5b0fd;
-  --type-run-ink: #3522c4;
-  --type-run-ink-muted: #504aa6;
-  --type-long-page: #cdcfec;
-  --type-long-surface: #f2f1f9;
-  --type-long-surface-2: #e2e0f2;
-  --type-long-separator: #ababdc;
-  --type-long-ink: #21177d;
-  --type-long-ink-muted: #464483;
-  --type-race-page: #f1d9dd;
-  --type-race-surface: #fff4f3;
-  --type-race-surface-2: #ffe8e6;
-  --type-race-separator: #f3bfbf;
-  --type-race-ink: #82393b;
-  --type-race-ink-muted: #775562;
-  --type-ice-page: #ceedfb;
-  --type-ice-surface: #f2fcfe;
-  --type-ice-surface-2: #e3f8fe;
-  --type-ice-separator: #aee5fa;
-  --type-ice-ink: #275972;
-  --type-ice-ink-muted: #49657d;
-  --type-push-page: #f1dcef;
-  --type-push-surface: #fff5fa;
-  --type-push-surface-2: #ffeaf4;
-  --type-push-separator: #f3c4e1;
-  --type-push-ink: #753e62;
-  --type-push-ink-muted: #705875;
-  --type-pull-page: #dcd9f9;
-  --type-pull-surface: #f7f4fe;
-  --type-pull-surface-2: #eee8fc;
-  --type-pull-separator: #cabff7;
-  --type-pull-ink: #553d9a;
-  --type-pull-ink-muted: #605791;
-  --type-mob-page: #d7f5f2;
-  --type-mob-surface: #f5fffb;
-  --type-mob-surface-2: #eafef7;
-  --type-mob-separator: #c0f6e9;
-  --type-mob-ink: #35615d;
-  --type-mob-ink-muted: #506973;
-  --type-soc-page: #e8f4dd;
-  --type-soc-surface: #fcfef3;
-  --type-soc-surface-2: #f8fee6;
-  --type-soc-separator: #e2f4be;
-  --type-soc-ink: #4e5b3a;
-  --type-soc-ink-muted: #5d6661;
-
-  /* Status */
-  --status-completed: #5df9c0;
-  --status-completed-fg: #0b4a38;
-  --status-modified: #ffd66b;
-  --status-modified-fg: #4a3500;
-  --status-skipped: #c3d6ec;
-  --status-skipped-fg: #272b3a;
-  --status-planned: transparent;
-  --status-planned-fg: #4a5068;
-
-  /* Charts (validated with the dataviz palette checks on --surface) */
-  --chart-series-1: #3b1eff;
-  --chart-series-2: #d9650b;
-  --chart-grid: #dbe6f3;
-  --chart-zone-1: #c9cffd;
-  --chart-zone-2: #9aa3ff;
-  --chart-zone-3: #6b6dff;
-  --chart-zone-4: #3b1eff;
-  --chart-zone-5: #1e0f99;
-
-  /* Shape */
+  /* Shape (blend A) */
   --radius: 0.75rem;
-  --radius-group: 1.25rem;
+  --radius-group: 18px;
+  --radius-block: 24px;
+  --radius-hero: 28px;
+  --radius-cell: 12px;
 
   /* Type */
-  --font-system:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
-  --font-display:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
+  --font-system: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'League Gothic', var(--font-system);
+  --font-label: 'Clash', var(--font-system);
+
+  /* Brand stripe: amber 55 %, red 23 %, white */
+  --stripe: linear-gradient(90deg, var(--amber) 0 55%, var(--red) 55% 78%, var(--white) 78%);
+
+  /* Glass (nav and floating controls only, never content) */
+  --glass-nav: rgba(26, 45, 114, 0.8);
+  --glass-blur: blur(16px) saturate(1.5);
+  --glass-border: rgba(255, 255, 255, 0.25);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -154,7 +129,7 @@
 
   /* Layout */
   --app-max-width: 480px;
-  --nav-height: 72px;
+  --nav-height: 60px;
 
   /* shadcn/ui semantic tokens, mapped to the palette */
   --background: var(--page);
@@ -163,8 +138,8 @@
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  --primary: var(--ocean);
-  --primary-foreground: #ffffff;
+  --primary: var(--red);
+  --primary-foreground: var(--white);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
   --muted: var(--surface-2);
@@ -174,17 +149,25 @@
   --destructive: var(--danger);
   --border: var(--separator);
   --input: var(--separator);
-  --ring: var(--ocean);
-  --chart-1: var(--ocean);
-  --chart-2: var(--mint);
-  --chart-3: var(--type-leg);
-  --chart-4: var(--type-push);
-  --chart-5: var(--type-pull);
+  --ring: var(--navy);
+  --chart-1: var(--navy);
+  --chart-2: var(--amber);
+  --chart-3: var(--red);
+  --chart-4: var(--black);
+  --chart-5: var(--divider);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-fast: 0ms;
     --dur-base: 0ms;
+  }
+}
+
+/* Reduce Transparency or Increase Contrast (HIG, Materials): the glass nav becomes opaque navy. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass-nav: var(--navy);
+    --glass-blur: none;
   }
 }

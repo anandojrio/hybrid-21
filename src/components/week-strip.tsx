@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Flag } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Moon } from 'lucide-react'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { useReduceMotion } from '@/app/motion-preference'
 import { cn } from 'cn'
@@ -19,7 +19,6 @@ export interface WeekStripDay {
   sessions: readonly WeekStripSession[]
   /** Day-level marker; omit when nothing is logged yet. */
   status?: Exclude<SessionStatus, 'planned'>
-  isRace?: boolean
 }
 
 interface WeekStripProps {
@@ -33,6 +32,8 @@ interface WeekStripProps {
   onToday?: () => void
   /** +1 when moving forward, -1 backward; drives the slide direction. */
   direction?: number
+  /** Only the seven day cells, no title or week buttons (Today, blend A). */
+  compact?: boolean
   className?: string
 }
 
@@ -49,6 +50,7 @@ export function WeekStrip({
   onNextWeek,
   onToday,
   direction = 0,
+  compact = false,
   className,
 }: WeekStripProps) {
   const reduceMotion = useReduceMotion()
@@ -61,32 +63,34 @@ export function WeekStrip({
 
   return (
     <section className={cn('flex flex-col gap-3', className)} aria-label="Week">
-      <div className="flex items-center gap-1">
-        <h2 className="text-ink tabular flex-1 truncate text-base font-semibold">{title}</h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Previous week"
-          onClick={onPrevWeek}
-          disabled={!onPrevWeek}
-        >
-          <ChevronLeft />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Next week"
-          onClick={onNextWeek}
-          disabled={!onNextWeek}
-        >
-          <ChevronRight />
-        </Button>
-        {onToday ? (
-          <Button variant="secondary" size="sm" onClick={onToday}>
-            Today
+      {compact ? null : (
+        <div className="flex items-center gap-1">
+          <h2 className="text-ink tabular flex-1 truncate text-base font-semibold">{title}</h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Previous week"
+            onClick={onPrevWeek}
+            disabled={!onPrevWeek}
+          >
+            <ChevronLeft />
           </Button>
-        ) : null}
-      </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Next week"
+            onClick={onNextWeek}
+            disabled={!onNextWeek}
+          >
+            <ChevronRight />
+          </Button>
+          {onToday ? (
+            <Button variant="secondary" size="sm" onClick={onToday}>
+              Today
+            </Button>
+          ) : null}
+        </div>
+      )}
 
       <div className="overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
@@ -102,7 +106,7 @@ export function WeekStrip({
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.25}
             onDragEnd={handleDragEnd}
-            className="grid touch-pan-y grid-cols-7 gap-1.5"
+            className="grid touch-pan-y grid-cols-7 gap-1"
           >
             {days.map((day) => (
               <DayPill
@@ -131,50 +135,40 @@ interface DayPillProps {
 
 function DayPill({ day, selected, isToday, label, onSelect }: DayPillProps) {
   const shown = day.sessions.slice(0, MAX_ICONS)
-  const ringColor = selected ? 'var(--ocean)' : 'var(--surface)'
+  const cellColor = selected ? 'var(--navy)' : 'var(--surface)'
   return (
-    <li className="flex min-w-0 flex-col items-center gap-1.5">
-      <span aria-hidden className="text-ink-muted text-xs font-semibold">
-        {formatIsoDate(day.date, 'EEEEE')}
-      </span>
+    <li className="flex min-w-0">
+      {/* Blend A `.d`: white cell, today outlined in red, selected day filled navy. */}
       <button
         type="button"
         onClick={onSelect}
         aria-label={label}
         aria-pressed={selected}
         className={cn(
-          'relative flex h-24 w-full min-w-11 flex-col items-center justify-between rounded-full px-0.5 pt-3 pb-2 transition-colors duration-(--dur-fast)',
-          selected ? 'bg-ocean text-white' : 'bg-surface text-ink active:bg-surface-2',
-          isToday && !selected && 'ring-charcoal ring-2 ring-inset',
-          day.isRace && !selected && 'ring-type-race ring-2 ring-inset',
+          'flex w-full min-w-11 flex-col items-center gap-[3px] rounded-(--radius-cell) pt-1.5 pb-[7px] text-[11px] transition-colors duration-(--dur-fast)',
+          selected ? 'bg-navy text-white' : 'bg-surface text-ink',
         )}
+        style={isToday && !selected ? { boxShadow: 'inset 0 0 0 2.5px var(--red)' } : undefined}
       >
-        <span className="tabular text-lg leading-none font-semibold" aria-hidden>
+        <span aria-hidden>{formatIsoDate(day.date, 'EEEEE')}</span>
+        <b className="tabular text-[15px] leading-tight" aria-hidden>
           {formatIsoDate(day.date, 'd')}
-        </span>
-
-        <span className="flex items-center justify-center" aria-hidden>
-          {day.isRace ? (
-            <span
-              className="inline-flex size-6 items-center justify-center rounded-full"
-              style={{ backgroundColor: 'var(--type-race)', color: 'var(--type-race-fg)' }}
-            >
-              <Flag className="size-3.5" strokeWidth={2.5} />
-            </span>
+        </b>
+        <span className="flex h-[26px] items-center justify-center" aria-hidden>
+          {shown.length === 0 ? (
+            <Moon className="size-[15px] opacity-60" strokeWidth={2} />
           ) : (
             shown.map((session, i) => (
               <SessionTypeIcon
                 key={`${session.type}-${i}`}
                 type={session.type}
-                size={20}
-                ringColor={ringColor}
-                className={i > 0 ? '-ml-1.5' : undefined}
+                className={i > 0 ? '-ml-3' : undefined}
+                style={i > 0 ? { boxShadow: `0 0 0 2px ${cellColor}` } : undefined}
               />
             ))
           )}
         </span>
-
-        <span className="flex h-4 items-center" aria-hidden>
+        <span className="flex h-3.5 items-center" aria-hidden>
           {day.status ? <StatusMarker status={day.status} variant="dot" /> : null}
         </span>
       </button>

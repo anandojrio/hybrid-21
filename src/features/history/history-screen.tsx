@@ -57,7 +57,7 @@ export default function HistoryScreen() {
       <div
         role="group"
         aria-label="Filter history"
-        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1"
+        className="-mx-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-3 pb-1"
       >
         {HISTORY_FILTERS.map((f) => (
           <button
@@ -67,7 +67,7 @@ export default function HistoryScreen() {
             onClick={() => setParams(f.id === 'all' ? {} : { filter: f.id }, { replace: true })}
             className={cn(
               'h-11 shrink-0 rounded-full px-4 text-[15px] font-medium transition-colors',
-              filter === f.id ? 'bg-charcoal text-ink-inverse' : 'bg-surface text-ink',
+              filter === f.id ? 'bg-navy text-ink-inverse' : 'bg-surface text-ink',
             )}
           >
             {f.label}
@@ -91,15 +91,16 @@ export default function HistoryScreen() {
           <section key={w.week} aria-labelledby={`week-${w.week}`} className="flex flex-col gap-2">
             <h2
               id={`week-${w.week}`}
-              className="text-ink-muted px-4 text-[13px] font-semibold tracking-wide uppercase"
+              className="font-label text-theme-ink px-3.5 text-[15px] font-semibold"
             >
               Week {w.week} · {formatIsoDate(w.start, 'MMM d')} – {formatIsoDate(w.end, 'MMM d')}
             </h2>
             <ul className="divide-separator/80 bg-surface divide-y overflow-hidden rounded-(--radius-group)">
               {w.entries.map(({ log, session }) => {
-                const rpe = log.kind === 'run' ? log.result.rpe : undefined
+                const rpe = log.kind === 'run' || log.kind === 'bike' ? log.result.rpe : undefined
                 const checkedIn =
-                  log.kind === 'run' && checkIns.some((c) => c.sessionId === session.id)
+                  (log.kind === 'run' || log.kind === 'bike') &&
+                  checkIns.some((c) => c.sessionId === session.id)
                 return (
                   <li key={log.id}>
                     <Link

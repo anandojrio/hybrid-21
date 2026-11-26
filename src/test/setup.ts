@@ -2,8 +2,8 @@ import '@testing-library/jest-dom/vitest'
 import 'fake-indexeddb/auto'
 import { configure } from '@testing-library/react'
 
-// Lazy screens (e.g. Stats with Recharts) can take over a second to transform on first load.
-configure({ asyncUtilTimeout: 5000 })
+// Lazy screens (e.g. Stats with Recharts) can take seconds to transform when 22 jsdom files run in parallel.
+configure({ asyncUtilTimeout: 10_000 })
 
 // jsdom has no matchMedia; motion uses it for prefers-reduced-motion.
 if (!window.matchMedia) {

@@ -4,9 +4,8 @@ import { splitNumber } from '@/lib/number-format'
 
 const TONES = {
   surface: 'bg-surface text-ink',
-  charcoal: 'bg-charcoal text-ink-inverse',
-  ocean: 'bg-ocean text-white',
-  mint: 'bg-mint text-type-mob-fg',
+  navy: 'bg-navy text-white',
+  amber: 'bg-amber text-black',
 } as const
 
 interface KpiTileProps {
@@ -56,11 +55,9 @@ export function KpiTile({
           {emptyText}
         </span>
       ) : (
-        <span className="font-display flex items-baseline" aria-hidden>
-          <span className="text-4xl leading-none font-semibold tracking-tight">{parts.whole}</span>
-          {parts.fraction ? (
-            <span className="text-xl leading-none font-semibold">{parts.fraction}</span>
-          ) : null}
+        <span className="font-numeral flex items-baseline" aria-hidden>
+          <span className="text-5xl leading-none">{parts.whole}</span>
+          {parts.fraction ? <span className="text-2xl leading-none">{parts.fraction}</span> : null}
           {unit ? <span className="ml-1 text-base font-medium opacity-80">{unit}</span> : null}
         </span>
       )}

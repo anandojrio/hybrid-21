@@ -138,6 +138,10 @@ export function runDurationRange(run: RunPrescription): Range | null {
       const total = segment.reps * segment.minutes + (segment.reps - 1) * segment.recoveryMinutes
       min += total
       max += total
+    } else if (segment.kind === 'walk-jog') {
+      const total = segment.reps * (segment.jogMinutes + segment.walkMinutes)
+      min += total
+      max += total
     }
   }
   return max > 0 ? { min, max } : null

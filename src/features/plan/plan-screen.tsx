@@ -20,9 +20,8 @@ import {
   getVisibleSessionsForDate,
   PLAN_END,
   PLAN_START,
-  RACE_DATE,
 } from '@/data/training-plan'
-import { INTENSITY_GUIDE, INTENSITY_NOTICE } from '@/data/running-plan'
+import { INTENSITY_GUIDE, INTENSITY_NOTICE, KNEE_RULES } from '@/data/running-plan'
 import { formatPaceRange } from '@/domain/calculations'
 import type { Intensity, IsoDate } from '@/domain/types'
 import { useToday } from '@/hooks/use-today'
@@ -71,7 +70,6 @@ export default function PlanScreen() {
     const date = addDays(weekStart, i)
     return {
       date,
-      isRace: date === RACE_DATE,
       status: dayStatus(getSessionsForDate(date), logs),
       sessions: getVisibleSessionsForDate(date).map((s) => ({
         type: s.type,
@@ -96,7 +94,10 @@ export default function PlanScreen() {
 
   return (
     <>
-      <ScreenHeader title="Plan" subtitle="Sep 21 – Dec 12 · race Sat, Dec 12" />
+      <ScreenHeader
+        title="Plan"
+        subtitle={`${formatIsoDate(PLAN_START, 'MMM d')} – ${formatIsoDate(PLAN_END, 'MMM d, yyyy')} · strength + knee prehab`}
+      />
 
       <WeekStrip
         title={title}
@@ -121,12 +122,20 @@ export default function PlanScreen() {
         <ListGroup title="This week">
           <ListRow
             title={week.focus}
-            subtitle={
-              week.cutback ? 'Cutback week' : week.taper ? 'Taper' : `Week ${week.week} of 12`
-            }
+            subtitle={week.cutback && week.week <= 8 ? 'Cutback week' : `Week ${week.week}`}
           />
         </ListGroup>
       ) : null}
+
+      <ListGroup title="Knee rules">
+        <ul className="flex flex-col gap-2 px-4 py-3">
+          {KNEE_RULES.map((rule) => (
+            <li key={rule} className="text-ink text-base">
+              {rule}
+            </li>
+          ))}
+        </ul>
+      </ListGroup>
 
       <ListGroup title="Run intensity" footer={INTENSITY_NOTICE}>
         {INTENSITY_GUIDE.map((g) => (
@@ -156,13 +165,10 @@ export default function PlanScreen() {
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DrawerContent className="bg-page mx-auto max-w-(--app-max-width)">
           <DrawerHeader>
-            <DrawerTitle className="font-display text-2xl">
+            <DrawerTitle className="font-display text-[34px] leading-[0.9] font-normal tracking-[0.01em] uppercase">
               {formatIsoDate(selectedDate, 'EEEE, MMMM d')}
             </DrawerTitle>
-            <DrawerDescription>
-              {selectedDate === RACE_DATE ? 'Race day · ' : ''}
-              {title}
-            </DrawerDescription>
+            <DrawerDescription>{title}</DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-[max(24px,env(safe-area-inset-bottom))]">
             <ListGroup>

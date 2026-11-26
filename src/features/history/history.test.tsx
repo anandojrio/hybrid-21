@@ -87,6 +87,10 @@ describe('History', () => {
 describe('Stats', () => {
   it('computes from real logs only and shows empty states otherwise', async () => {
     renderApp('/stats', NOW)
+    expect(
+      await screen.findByRole('group', { name: 'Weekly bike time: No rides this week' }),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'Running' }))
     expect(await screen.findByRole('group', { name: 'Longest run: 4.5 km' })).toBeInTheDocument()
     expect(
       screen.getByRole('group', { name: 'Average session RPE: No RPE logged yet' }),

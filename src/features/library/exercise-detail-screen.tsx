@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
 import { ListGroup, ListRow } from '@/components/list-group'
 import { ScreenHeader } from '@/components/screen-header'
-import { EXERCISE_LIBRARY } from '@/data/exercise-library'
+import { EXERCISE_LIBRARY, KNEE_SOURCES } from '@/data/exercise-library'
 import { findExercise } from '@/data/exercises'
 import { CATEGORY_LABEL, exerciseUsage } from './library-usage'
 
@@ -54,6 +54,25 @@ export default function ExerciseDetailScreen() {
       <ListGroup title="Setup">
         <p className="text-ink px-4 py-3 text-base">{content.setup}</p>
       </ListGroup>
+      {content.kneeWhy ? (
+        <ListGroup title="Why for the knee">
+          <p className="text-ink px-4 py-3 text-base">{content.kneeWhy}</p>
+          <ul className="flex flex-col gap-1 px-4 pb-3">
+            {KNEE_SOURCES.map((source) => (
+              <li key={source.url}>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-theme-ink inline-flex min-h-11 items-center text-[15px] underline"
+                >
+                  {source.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </ListGroup>
+      ) : null}
       <ListGroup title="Technique cues">
         <TextList items={content.cues} />
       </ListGroup>

@@ -231,10 +231,7 @@ export function ScaleSlider({
       <div className="flex items-center justify-between gap-2">
         <span className="text-ink text-[15px] font-medium">{label}</span>
         <span className="flex items-center gap-1">
-          <span
-            className="font-display tabular min-w-8 text-right text-2xl font-semibold"
-            aria-hidden
-          >
+          <span className="font-numeral min-w-8 text-right text-[26px] leading-none" aria-hidden>
             {value ?? '–'}
           </span>
           {value !== undefined ? (

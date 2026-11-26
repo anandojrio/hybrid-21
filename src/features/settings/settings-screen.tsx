@@ -19,7 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { PLAN_START, RACE_DATE, PLANNED_SESSIONS } from '@/data/training-plan'
+import { PLAN_END, PLAN_START, PLANNED_SESSIONS } from '@/data/training-plan'
 import {
   backupFileName,
   buildGymCsv,
@@ -262,16 +262,16 @@ export default function SettingsScreen() {
         </ListGroup>
       )}
 
-      <div className="bg-charcoal flex flex-col items-center gap-2 rounded-(--radius-group) px-6 pt-7 pb-6">
-        <BrandLogo className="w-44" />
-        <p className="text-mint text-sm font-semibold">Hybrid 21 · half-marathon Dec 12, 2026</p>
+      <div className="bg-navy flex flex-col items-center gap-2 rounded-(--radius-group) px-6 pt-7 pb-6">
+        <BrandLogo variant="wordmark-navy" className="w-52" />
+        <p className="font-label text-amber text-sm font-semibold">strength + knee prehab</p>
       </div>
 
       <ListGroup title="About" footer="Planned sessions are read-only. Works offline.">
         <ListRow title="Hybrid 21" trailing="MVP" />
         <ListRow
           title="Plan"
-          trailing={`${formatIsoDate(PLAN_START, 'MMM d')} – ${formatIsoDate(RACE_DATE, 'MMM d, yyyy')}`}
+          trailing={`${formatIsoDate(PLAN_START, 'MMM d')} – ${formatIsoDate(PLAN_END, 'MMM d, yyyy')}`}
         />
         <ListRow title="Planned sessions" trailing={PLANNED_SESSIONS.length} />
       </ListGroup>

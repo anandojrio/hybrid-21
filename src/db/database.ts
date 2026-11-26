@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { MorningCheckIn, SessionLog } from '../domain/types'
+import type { GymLocker, MorningCheckIn, SessionLog } from '../domain/types'
 import { applySeeds } from './migrations/seeds'
 
 export interface MetaEntry {
@@ -14,6 +14,7 @@ export class HybridDatabase extends Dexie {
   sessionLogs!: EntityTable<SessionLog, 'id'>
   checkIns!: EntityTable<MorningCheckIn, 'id'>
   meta!: EntityTable<MetaEntry, 'key'>
+  lockers!: EntityTable<GymLocker, 'date'>
 
   constructor(name: string = DB_NAME) {
     super(name)
@@ -23,6 +24,8 @@ export class HybridDatabase extends Dexie {
       checkIns: 'id, &sessionId, date',
       meta: 'key',
     })
+    // 2026-11-26: gym locker number per date.
+    this.version(2).stores({ lockers: 'date' })
   }
 }
 

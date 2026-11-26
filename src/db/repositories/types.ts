@@ -1,6 +1,7 @@
 import type { Backup, RestoreResult } from '../backup'
 import type {
   ExerciseResult,
+  GymLocker,
   IsoDate,
   IsoDateTime,
   MorningCheckIn,
@@ -48,6 +49,14 @@ export interface CheckInRepository {
   getBySession(sessionId: string): Promise<MorningCheckIn | undefined>
   save(input: MorningCheckInInput): Promise<MorningCheckIn>
   delete(id: string): Promise<void>
+}
+
+/** One gym locker number per date. */
+export interface LockerRepository {
+  list(): Promise<GymLocker[]>
+  get(date: IsoDate): Promise<GymLocker | undefined>
+  save(date: IsoDate, number: string): Promise<GymLocker>
+  clear(date: IsoDate): Promise<void>
 }
 
 export interface SettingsRepository {

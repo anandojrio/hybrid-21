@@ -118,7 +118,7 @@ export function SessionActions({
           </Button>
         ) : null}
         <Button
-          variant="mint"
+          variant="amber"
           className={showViewResult ? undefined : 'col-span-2'}
           onClick={() => onLog(session)}
         >

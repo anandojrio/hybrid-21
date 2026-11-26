@@ -12,16 +12,16 @@ import { resolveChoiceGroup } from '@/domain/status'
 import type { PlannedSession } from '@/domain/types'
 import { getChoiceGroup } from '@/data/training-plan'
 import { useToday } from '@/hooks/use-today'
+import { GymLocker } from './gym-locker'
 import { formatIsoDate } from '@/lib/dates'
-import { SESSION_TYPE_META } from '@/lib/session-types'
+import { familyStyle, SESSION_TYPE_META } from '@/lib/session-types'
 import { LogForm } from '@/features/logging/log-form'
 import { CheckInSection } from '@/features/logging/morning-check-in'
 import { resultRows } from './result-summary'
 import { ChoiceActions, SessionActions } from './session-actions'
-import { sessionDurationRange, sessionSections } from './session-content'
+import { hasGymSession, sessionDurationRange, sessionSections } from './session-content'
 import { SectionBlock } from './session-sections'
 import { useSessionState } from './use-session-state'
-import { typeTheme } from '@/lib/type-theme'
 
 /** Full session details on a screen themed in the session type color. */
 export default function SessionDetailScreen() {
@@ -65,14 +65,11 @@ function SessionDetail({ session }: { session: PlannedSession }) {
   }, [location.hash])
 
   return (
-    <div
-      className="bg-page -mx-4 -mt-[max(12px,env(safe-area-inset-top))] -mb-[calc(24px+env(safe-area-inset-bottom))] flex min-h-dvh flex-col pb-[calc(24px+env(safe-area-inset-bottom))]"
-      style={typeTheme(session.type)}
-    >
+    <div className="bg-page -mx-3 -mt-[max(12px,env(safe-area-inset-top))] -mb-[calc(24px+env(safe-area-inset-bottom))] flex min-h-dvh flex-col pb-[calc(24px+env(safe-area-inset-bottom))]">
       <section
         aria-labelledby="session-title"
         className="flex flex-col gap-4 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-8"
-        style={{ backgroundColor: meta.color, color: meta.foreground }}
+        style={familyStyle(meta.type)}
       >
         <div className="flex items-center justify-between">
           <Button
@@ -97,11 +94,11 @@ function SessionDetail({ session }: { session: PlannedSession }) {
         </div>
         <h1
           id="session-title"
-          className="font-display text-[34px] leading-tight font-bold tracking-tight"
+          className="font-display text-[50px] leading-[0.9] tracking-[0.01em] uppercase"
         >
           {session.title}
           {session.choiceGroupId && session.type === 'run' ? (
-            <span className="block text-xl font-semibold opacity-85">or football</span>
+            <span className="block text-[34px]">or football</span>
           ) : null}
         </h1>
         <p className="text-[15px] opacity-90">{session.goal}</p>
@@ -109,17 +106,15 @@ function SessionDetail({ session }: { session: PlannedSession }) {
           <div className="flex gap-8" aria-hidden>
             {bigNumber ? (
               <div>
-                <div className="font-display tabular text-5xl leading-none font-semibold">
-                  {bigNumber}
-                </div>
+                <div className="font-numeral text-[80px] leading-[0.78]">{bigNumber}</div>
                 <div className="mt-1 text-sm opacity-85">{bigUnit}</div>
               </div>
             ) : null}
             {hr ? (
               <div>
-                <div className="font-display tabular text-5xl leading-none font-semibold">
+                <div className="font-numeral text-[80px] leading-[0.78]">
                   {hr.min}
-                  <span className="text-2xl">–{hr.max}</span>
+                  <span className="text-[40px]">–{hr.max}</span>
                 </div>
                 <div className="mt-1 text-sm opacity-85">bpm</div>
               </div>
@@ -172,7 +167,11 @@ function SessionDetail({ session }: { session: PlannedSession }) {
           </div>
         ) : null}
 
-        {state.log?.kind === 'run' ? <CheckInSection session={session} /> : null}
+        {session.date === today && hasGymSession([session]) ? <GymLocker date={today} /> : null}
+
+        {state.log?.kind === 'run' || state.log?.kind === 'bike' ? (
+          <CheckInSection session={session} />
+        ) : null}
 
         {session.coachingNote ? (
           <aside

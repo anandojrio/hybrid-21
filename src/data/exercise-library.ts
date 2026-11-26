@@ -8,7 +8,26 @@ export interface LibraryContent {
   /** 2–4 short technique cues. */
   cues: string[]
   mistakes: string[]
+  /** Knee-prehab exercises: why it suits a partially torn ACL. */
+  kneeWhy?: string
 }
+
+/** Sources behind the knee-prehab "why" notes. */
+export const KNEE_SOURCES = [
+  {
+    label: 'Fleming et al. 1998 (PubMed)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/7726347/',
+  },
+  {
+    label: 'ACL rehabilitation exercise review (PMC)',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5010130',
+  },
+] as const
+
+const CLOSED_CHAIN =
+  'Closed-chain squats and presses make the hamstrings co-contract with the quads, so the ACL is loaded less than in open-chain knee extension.'
+const HAMSTRINGS = 'The hamstrings pull the tibia back, the same job the ACL does.'
+const GLUTES = 'Glutes and hip abductors resist knee valgus (the knee caving in).'
 
 export const EXERCISE_LIBRARY: Record<string, LibraryContent> = {
   // LEG
@@ -56,6 +75,7 @@ export const EXERCISE_LIBRARY: Record<string, LibraryContent> = {
       'Turning it into a squat',
       'Letting the bar drift away from the body',
     ],
+    kneeWhy: HAMSTRINGS,
   },
   'reverse-lunge-or-bss': {
     purpose:
@@ -78,6 +98,7 @@ export const EXERCISE_LIBRARY: Record<string, LibraryContent> = {
     setup: 'Knee joint in line with the machine axis, pad just above the heels, thigh pad snug.',
     cues: ['Curl through the full range', 'Pause briefly when fully bent', 'Lower slowly'],
     mistakes: ['Lifting the hips off the seat', 'Swinging the weight', 'Cutting the range short'],
+    kneeWhy: HAMSTRINGS,
   },
   'seated-calf-raise': {
     purpose: 'Bent-knee calf work that targets the soleus, which takes a lot of load in running.',
@@ -105,6 +126,139 @@ export const EXERCISE_LIBRARY: Record<string, LibraryContent> = {
       'Log total hold time across sides',
     ],
     mistakes: ['Hips sagging or piking', 'Shoulder shrugging toward the ear', 'Holding the breath'],
+  },
+
+  // LEG-K (knee prehab)
+  'goblet-box-squat': {
+    purpose: 'A light, upright squat to a box that rebuilds the squat pattern without a bar.',
+    setup:
+      'Hold a dumbbell or kettlebell at the chest; box behind you at a height that stays pain-free.',
+    cues: [
+      'Sit back to touch the box, do not drop',
+      'Knees track over the toes',
+      'Stand up by driving the floor away',
+    ],
+    mistakes: ['Going lower than the knee allows', 'Knees caving in', 'Bouncing off the box'],
+    kneeWhy: CLOSED_CHAIN,
+  },
+  'box-squat': {
+    purpose: 'The back squat returns, with a box to cap depth and a slow lowering for control.',
+    setup: 'Bar on the upper back, box set to parallel or higher; start near 60 kg.',
+    cues: [
+      'Lower for 3 seconds',
+      'Touch the box lightly, stay braced',
+      'Knees over the toes on the way up',
+    ],
+    mistakes: [
+      'Sitting down and relaxing on the box',
+      'Depth past pain-free flexion',
+      'Chasing old loads',
+    ],
+    kneeWhy: CLOSED_CHAIN,
+  },
+  'leg-press': {
+    purpose: 'Heavy quad and glute work with the back supported and depth under control.',
+    setup:
+      'Feet hip-width in the middle of the platform; set the stop pins if the machine has them.',
+    cues: [
+      'Lower only as far as stays pain-free',
+      'Keep the lower back on the pad',
+      'Push through the whole foot',
+    ],
+    mistakes: [
+      'Locking the knees hard at the top',
+      'Letting the knees fall inward',
+      'Going too deep',
+    ],
+    kneeWhy: CLOSED_CHAIN,
+  },
+  'step-up': {
+    purpose: 'Single-leg strength and knee control at a small, safe range.',
+    setup: 'Low box or step; whole working foot on the box.',
+    cues: [
+      'Drive through the heel of the top foot',
+      'Knee stays over the middle toes',
+      'Step down slowly',
+    ],
+    mistakes: ['Pushing off the bottom leg', 'Knee caving in', 'Box too high'],
+    kneeWhy:
+      'A low step loads one leg in a closed chain with little knee bend. It becomes a reverse lunge only after 2–3 symptom-free weeks, never automatically.',
+  },
+  'leg-extension-90-45': {
+    purpose: 'Direct quad work in the part of the range that spares the ACL.',
+    setup: 'Pad on the lower shin; set the range stop so the knee never straightens past 45°.',
+    cues: [
+      'Move only between 90° and 45° of knee bend',
+      'Slow and controlled',
+      'Pause briefly at 45°',
+    ],
+    mistakes: ['Straightening the knee fully', 'Swinging the weight', 'Loading heavy'],
+    kneeWhy:
+      'ACL strain is highest in the last 0–40° of open-chain extension, so the movement stops at 45°.',
+  },
+  'hip-thrust': {
+    purpose: 'Strong glutes with almost no knee stress.',
+    setup: 'Upper back on a bench, bar over the hips with a pad, feet flat about hip-width.',
+    cues: [
+      'Tuck the chin and ribs',
+      'Drive the hips up until the body is straight',
+      'Squeeze the glutes at the top',
+    ],
+    mistakes: ['Arching the lower back at the top', 'Feet too far out', 'Knees falling in'],
+    kneeWhy: GLUTES,
+  },
+  'hip-abduction-machine': {
+    purpose: 'Direct work for the side-hip muscles that steady the knee.',
+    setup: 'Sit tall, pads on the outside of the knees.',
+    cues: ['Push the knees out under control', 'Pause at the end', 'Return slowly'],
+    mistakes: ['Slamming the weights', 'Leaning back to cheat'],
+    kneeWhy: GLUTES,
+  },
+  'bodyweight-box-squat': {
+    purpose: 'Rehearse the squat to a set depth before loading.',
+    setup: 'Box behind you at the height you will squat to.',
+    cues: ['Sit back to touch the box', 'Knees over the toes', 'Stand tall'],
+    mistakes: ['Dropping onto the box', 'Going below pain-free depth'],
+  },
+  'knee-routine': {
+    purpose:
+      'A short daily routine to keep knee range and quad activation while the ACL is partially torn.',
+    setup:
+      'Twice a day: heel slides 2 × 10, wall slides 2 × 10, quad sets 2 × 10. Work to tension, never to pain.',
+    cues: ['Heel slides 2 × 10', 'Wall slides 2 × 10', 'Quad sets 2 × 10'],
+    mistakes: ['Pushing into pain to gain range', 'Skipping it on rest days'],
+    kneeWhy:
+      'Keeping full extension and pain-free flexion is one of the run-test criteria; quad sets keep the quads switched on.',
+  },
+  'heel-slides': {
+    purpose: 'Keep knee bend (flexion) moving gently.',
+    setup: 'Lie on your back, legs straight; a towel under the heel helps it glide.',
+    cues: [
+      'Slide the heel toward the buttock',
+      'Stop at tension, never pain',
+      'Straighten fully again',
+    ],
+    mistakes: ['Forcing the last degrees', 'Lifting the hips'],
+    kneeWhy: 'Flexion that does not limit you is one of the run-test criteria.',
+  },
+  'knee-wall-slides': {
+    purpose: 'Gravity-assisted knee bend with the leg up a wall.',
+    setup: 'Lie on your back facing a wall, feet up on the wall, knees slightly bent.',
+    cues: [
+      'Let the foot slide down the wall slowly',
+      'Stop at tension',
+      'Push it back up with the other foot if needed',
+    ],
+    mistakes: ['Letting the foot drop', 'Going into pain'],
+    kneeWhy: 'Restores flexion without load, alongside the heel slides.',
+  },
+  'quad-sets': {
+    purpose: 'Switch the quads on and keep full knee extension.',
+    setup: 'Sit or lie with the leg straight, a small rolled towel under the knee.',
+    cues: ['Press the back of the knee into the towel', 'Hold 5 s', 'Relax fully between reps'],
+    mistakes: ['Holding the breath', 'Lifting the heel instead of pressing the knee down'],
+    kneeWhy:
+      'Full extension is a run-test criterion, and the quads lose strength fast after a knee injury.',
   },
 
   // PUSH

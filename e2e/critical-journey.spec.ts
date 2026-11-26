@@ -10,7 +10,7 @@ async function start(page: Page) {
     Object.defineProperty(navigator, 'canShare', { value: undefined })
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Today ·/ })).toBeVisible()
 }
 
 /** The day bottom sheet, once it has finished opening. */
@@ -56,6 +56,7 @@ test('log a run, see it in History and Stats, complete ICE in one tap, export a 
 
   // 8. Stats update from the saved log.
   await nav(page, 'Stats').click()
+  await page.getByRole('radio', { name: 'Running' }).click()
   await expect(page.getByRole('group', { name: 'Weekly distance: 5.2 km' })).toBeVisible()
 
   // 9. ICE (Sunday of week 1, already past) completes with one tap and no form.
@@ -80,6 +81,60 @@ test('log a run, see it in History and Stats, complete ICE in one tap, export a 
   await expect(page.getByText('Sep 29, 2026 · 10:00')).toBeVisible()
 })
 
+test('ACL plan: gym locker, BIKE log, LEG-K detail, no race, championship week', async ({
+  page,
+}) => {
+  // Mon Nov 30: a PUSH day shows the gym locker.
+  await page.clock.setFixedTime(new Date('2026-11-30T09:00:00+01:00'))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: /^Today ·/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Gym locker, add number' }).click()
+  await page.getByLabel('Locker number').fill('142')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('button', { name: 'Gym locker 142, edit' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Gym locker 142, edit' })).toBeVisible()
+
+  // No race anywhere: Dec 12 is an easy ride.
+  await page.goto('/plan?day=2026-12-12')
+  await expect(
+    page.getByRole('button', { name: /^Saturday, December 12: BIKE planned/ }),
+  ).toBeVisible()
+  await expect(page.getByText('RACE', { exact: true })).toHaveCount(0)
+
+  // IIHF Division IIB: ICE every day Jan 17–23.
+  await page.goto('/plan?day=2027-01-18')
+  await expect(page.getByText('IIHF Division IIB')).toBeVisible()
+  for (const day of ['Monday, January 18', 'Saturday, January 23']) {
+    await expect(
+      page.getByRole('button', { name: new RegExp(`^${day}: ICE planned`) }),
+    ).toBeVisible()
+  }
+
+  // LEG-K A detail.
+  await page.goto('/session/w12-mon-leg')
+  await expect(page.getByRole('heading', { name: 'Leg Strength — Knee A' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Goblet box squat 3 × 8–10/ })).toBeVisible()
+  await expect(page.getByText(/Knee routine twice a day/).first()).toBeVisible()
+})
+
+test('log the BIKE test ride with Garmin fields', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-27T18:00:00+01:00'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mark as complete' }).click()
+  const form = page.getByRole('dialog', { name: 'Log Bike 30 min test' })
+  await form.getByRole('textbox', { name: /^Time ,/ }).fill('003012')
+  await form.getByRole('textbox', { name: /^Avg HR ,/ }).fill('124')
+  await form.getByRole('button', { name: 'Save' }).click()
+  await expect(form).toBeHidden()
+  await nav(page, 'History').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
+  await page.getByRole('button', { name: 'Bike', exact: true }).click()
+  await expect(page.getByRole('link', { name: /Bike 30 min test.*00:30:12/ })).toBeVisible()
+  await nav(page, 'Stats').click()
+  await expect(page.getByRole('group', { name: /^Rides this week: 1/ })).toBeVisible()
+})
+
 test('the app shell and plan work offline after the first visit', async ({ page, context }) => {
   await start(page)
   await page.evaluate(async () => {
@@ -87,7 +142,7 @@ test('the app shell and plan work offline after the first visit', async ({ page,
   })
   // Reload once so the page is controlled by the service worker.
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Today ·/ })).toBeVisible()
 
   await context.setOffline(true)
   await page.goto('/plan')
@@ -112,6 +167,10 @@ for (const width of [375, 390, 430]) {
       '/session/w02-thu-run',
       '/session/w03-mon-leg',
       '/library/back-squat',
+      '/session/w10-fri-bike',
+      '/session/w12-mon-leg',
+      '/plan?day=2027-01-18',
+      '/library/knee-routine',
     ]) {
       await page.goto(path)
       await page.waitForLoadState('networkidle')

@@ -1,4 +1,11 @@
-import { morningCheckInSchema, runFormSchema, toRunResult, type RunFormInput } from './schemas'
+import {
+  bikeFormSchema,
+  morningCheckInSchema,
+  runFormSchema,
+  toBikeResult,
+  toRunResult,
+  type RunFormInput,
+} from './schemas'
 
 const blankOptional = {
   zone1: '',
@@ -102,5 +109,58 @@ describe('morning check-in schema', () => {
     expect(morningCheckInSchema.safeParse({ energy: 4 }).success).toBe(true)
     expect(morningCheckInSchema.safeParse({ energy: 6 }).success).toBe(false)
     expect(morningCheckInSchema.safeParse({ kneePainNextMorning: 0 }).success).toBe(true)
+  })
+})
+
+describe('bike schema', () => {
+  const blank = {
+    avgHr: '',
+    maxHr: '',
+    zone1: '',
+    zone2: '',
+    zone3: '',
+    zone4: '',
+    zone5: '',
+    aerobicTe: '',
+    anaerobicTe: '',
+    distanceKm: '',
+    avgCadenceRpm: '',
+    avgPowerW: '',
+  }
+
+  it('needs only the time and keeps missing Garmin fields undefined', () => {
+    const parsed = bikeFormSchema.parse({ ...blank, duration: '00:30:00' })
+    expect(toBikeResult(parsed)).toEqual({ durationSec: 1800 })
+  })
+
+  it('maps HR, zones, Training Effect, sensors and knee pain', () => {
+    const parsed = bikeFormSchema.parse({
+      ...blank,
+      duration: '00:40:05',
+      avgHr: '128',
+      maxHr: '151',
+      zone2: '00:30:00',
+      aerobicTe: '2,1',
+      avgCadenceRpm: '86',
+      rpe: 3,
+      kneePainAfter: 1,
+    })
+    expect(toBikeResult(parsed)).toEqual({
+      durationSec: 2405,
+      avgHr: 128,
+      maxHr: 151,
+      hrZonesSec: [undefined, 1800, undefined, undefined, undefined],
+      aerobicTe: 2.1,
+      avgCadenceRpm: 86,
+      rpe: 3,
+      kneePainAfter: 1,
+    })
+  })
+
+  it('rejects a missing time and Max HR below Avg HR', () => {
+    const result = bikeFormSchema.safeParse({ ...blank, duration: '', avgHr: '140', maxHr: '120' })
+    expect(result.success).toBe(false)
+    const messages = result.error!.issues.map((i) => i.message)
+    expect(messages).toContain('Time is required.')
   })
 })

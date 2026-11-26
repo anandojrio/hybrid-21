@@ -1,4 +1,15 @@
-import { Activity, Clock, Dumbbell, Flag, Route, Ruler, TriangleAlert, Zap } from 'lucide-react'
+import {
+  Activity,
+  Bike,
+  Clock,
+  Dumbbell,
+  Flag,
+  HeartPulse,
+  Route,
+  Ruler,
+  TriangleAlert,
+  Zap,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useLogs } from '@/app/logs-store'
 import { DotMatrixChart } from '@/components/dot-matrix-chart'
@@ -20,16 +31,19 @@ import { ChartFrame } from './chart-frame'
 import { StackedBars, TrendChart } from './charts'
 import {
   averageRpe,
+  bikeEntries,
   exerciseSeries,
   gymCompliance,
   KNEE_PAIN_LIMIT,
   kneePainPoints,
   longestRun,
   longRunProgression,
+  plannedBikes,
   plannedRunUnits,
   runCompliance,
   runEntries,
   strengthSummary,
+  weeklyBikeTotals,
   weeklyRunTotals,
   weeklyVolume,
 } from './stats-calculations'
@@ -53,7 +67,7 @@ const day = (date: IsoDate) => formatIsoDate(date, 'MMM d')
 const hoursMinutes = (sec: number) => formatMinutes(sec / 60)
 
 export default function StatsScreen() {
-  const [tab, setTab] = useState<'running' | 'strength'>('running')
+  const [tab, setTab] = useState<'bike' | 'running' | 'strength'>('bike')
   return (
     <>
       <ScreenHeader title="Stats" />
@@ -62,12 +76,165 @@ export default function StatsScreen() {
         value={tab}
         onChange={setTab}
         options={[
+          { value: 'bike', label: 'Bike' },
           { value: 'running', label: 'Running' },
           { value: 'strength', label: 'Strength' },
         ]}
       />
-      {tab === 'running' ? <RunningStats /> : <StrengthStats />}
+      {tab === 'bike' ? <BikeStats /> : tab === 'running' ? <RunningStats /> : <StrengthStats />}
     </>
+  )
+}
+
+function KneePainRow({ knee }: { knee: ReturnType<typeof kneePainPoints>[number] | undefined }) {
+  return (
+    <ListRow
+      leading={
+        knee && knee.value > KNEE_PAIN_LIMIT ? (
+          <TriangleAlert aria-hidden className="text-danger size-5" />
+        ) : undefined
+      }
+      title="Latest knee pain"
+      subtitle={
+        knee
+          ? `${day(knee.date)} · ${knee.label}${knee.value > KNEE_PAIN_LIMIT ? ' · above 2/10: reduce or stop and contact the doctor' : ''}`
+          : 'No knee pain values logged yet'
+      }
+      trailing={knee ? `${knee.value} / 10` : '–'}
+    />
+  )
+}
+
+/** Home-trainer rides: count, time, effort and the knee, the signals the ACL plan runs on. */
+function BikeStats() {
+  const today = useToday()
+  const { logs, checkIns } = useLogs()
+  const entries = bikeEntries(logs)
+  const weeks = weeklyBikeTotals(logs)
+  const currentWeek = getPlanWeek(clampToPlan(today))?.week ?? 1
+  const thisWeek = weeks[currentWeek - 1]!
+  const rpe = averageRpe(entries)
+  const knee = kneePainPoints([...runEntries(logs), ...entries], checkIns).at(-1)
+  const hrEntries = entries.filter((e) => e.log.result.avgHr !== undefined)
+  const avgHrThisWeek = (() => {
+    const inWeek = hrEntries.filter((e) => e.session.week === currentWeek)
+    const sec = inWeek.reduce((sum, e) => sum + e.log.result.durationSec, 0)
+    // Time-weighted, so a long easy ride counts more than a short one.
+    return sec
+      ? Math.round(
+          inWeek.reduce((sum, e) => sum + e.log.result.avgHr! * e.log.result.durationSec, 0) / sec,
+        )
+      : null
+  })()
+  const noRides = entries.length === 0 ? 'Log a ride to see this chart.' : undefined
+  const perRide = entries.map((e) => ({
+    label: day(e.log.date),
+    hr: e.log.result.avgHr ?? null,
+    rpe: e.log.result.rpe ?? null,
+    kneeAfter: e.log.result.kneePainAfter ?? e.log.result.kneePainDuring ?? null,
+  }))
+  const hrPoints = perRide.filter((r) => r.hr !== null)
+  const feelPoints = perRide.filter((r) => r.rpe !== null || r.kneeAfter !== null)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3">
+        <KpiTile
+          label="Rides this week"
+          value={thisWeek.rides}
+          unit={`of ${plannedBikes(currentWeek)}`}
+          tone="navy"
+          icon={Bike}
+        />
+        <KpiTile
+          label="Weekly bike time"
+          value={thisWeek.rides ? hoursMinutes(thisWeek.durationSec) : null}
+          tone="amber"
+          icon={Clock}
+          emptyText="No rides this week"
+        />
+        <KpiTile
+          label="Avg HR this week"
+          value={avgHrThisWeek}
+          unit={avgHrThisWeek ? 'bpm' : undefined}
+          icon={HeartPulse}
+          emptyText="No HR logged this week"
+        />
+        <KpiTile
+          label="Average session RPE"
+          value={rpe ? rpe.value : null}
+          decimals={1}
+          unit={rpe ? `/ 10 · ${rpe.count} rides` : undefined}
+          emptyText="No RPE logged yet"
+        />
+      </div>
+
+      <ListGroup title="Knee">
+        <KneePainRow knee={knee} />
+      </ListGroup>
+
+      <DotTile
+        title="Bike time"
+        unit="min"
+        values={weeks.map((w) => Math.round(w.durationSec / 60))}
+        current={currentWeek}
+        headline={String(Math.round(thisWeek.durationSec / 60))}
+        empty={noRides}
+      />
+
+      <ChartFrame
+        title="Avg HR"
+        subtitle="Per ride, bpm"
+        summary={`Average heart rate per ride: ${hrPoints.map((r) => `${r.label} ${r.hr} bpm`).join(', ')}.`}
+        table={{ columns: ['Ride', 'Avg HR'], rows: hrPoints.map((r) => [r.label, `${r.hr} bpm`]) }}
+        empty={hrPoints.length ? undefined : 'Log Avg HR with your rides to see this chart.'}
+      >
+        {(width) => (
+          <TrendChart
+            width={width}
+            data={hrPoints}
+            xKey="label"
+            series={[{ key: 'hr', name: 'Avg HR', color: S1 }]}
+            format={(v) => `${Math.round(v)}`}
+          />
+        )}
+      </ChartFrame>
+
+      <ChartFrame
+        title="RPE and knee pain"
+        subtitle="Per ride, 0–10 scale"
+        legend={[
+          { label: 'Session RPE', color: S1 },
+          { label: 'Knee pain after ride', color: S2 },
+        ]}
+        summary={`Session RPE and knee pain after each ride: ${feelPoints
+          .map(
+            (r) => `${r.label} RPE ${r.rpe ?? 'not logged'}, knee ${r.kneeAfter ?? 'not logged'}`,
+          )
+          .join('; ')}.`}
+        table={{
+          columns: ['Ride', 'RPE', 'Knee pain'],
+          rows: feelPoints.map((r) => [r.label, r.rpe ?? '–', r.kneeAfter ?? '–']),
+        }}
+        empty={
+          feelPoints.length ? undefined : 'Log RPE or knee pain with your rides to see this chart.'
+        }
+      >
+        {(width) => (
+          <TrendChart
+            width={width}
+            data={feelPoints}
+            xKey="label"
+            domain={[0, 10]}
+            series={[
+              { key: 'rpe', name: 'Session RPE', color: S1 },
+              { key: 'kneeAfter', name: 'Knee pain', color: S2 },
+            ]}
+            format={(v) => `${v}`}
+          />
+        )}
+      </ChartFrame>
+    </div>
   )
 }
 
@@ -111,7 +278,7 @@ function RunningStats() {
           label="Runs this week"
           value={thisWeek.runs}
           unit={`of ${runsPlannedThisWeek}`}
-          tone="charcoal"
+          tone="navy"
           icon={Activity}
         />
         <KpiTile
@@ -119,7 +286,7 @@ function RunningStats() {
           value={thisWeek.runs ? thisWeek.distanceKm : null}
           decimals={1}
           unit="km"
-          tone="ocean"
+          tone="amber"
           icon={Ruler}
           emptyText="No runs this week"
         />
@@ -140,7 +307,7 @@ function RunningStats() {
           label="Plan compliance"
           value={compliance.due ? Math.round((compliance.done / compliance.due) * 100) : null}
           unit={compliance.due ? `% · ${compliance.done} of ${compliance.due}` : undefined}
-          tone="mint"
+          tone="amber"
           icon={Flag}
           emptyText="No runs due yet"
         />
@@ -154,20 +321,7 @@ function RunningStats() {
       </div>
 
       <ListGroup title="Knee and long run">
-        <ListRow
-          leading={
-            knee && knee.value > KNEE_PAIN_LIMIT ? (
-              <TriangleAlert aria-hidden className="text-danger size-5" />
-            ) : undefined
-          }
-          title="Latest knee pain"
-          subtitle={
-            knee
-              ? `${day(knee.date)} · ${knee.label}${knee.value > KNEE_PAIN_LIMIT ? ' · above 2/10: reduce or stop, and seek assessment if it persists' : ''}`
-              : 'No knee pain values logged yet'
-          }
-          trailing={knee ? `${knee.value} / 10` : '–'}
-        />
+        <KneePainRow knee={knee} />
         <ListRow
           title="Long-run progression"
           subtitle={
@@ -351,11 +505,11 @@ function DotTile({
   empty?: string
 }) {
   return (
-    <figure className="bg-charcoal text-ink-inverse flex flex-col gap-3 rounded-3xl p-4">
+    <figure className="bg-navy text-ink-inverse flex flex-col gap-3 rounded-3xl p-4">
       <figcaption className="flex items-baseline justify-between">
         <span className="text-sm font-medium">{title} by week</span>
         {empty ? null : (
-          <span className="font-display text-2xl font-semibold">
+          <span className="font-numeral text-[26px]">
             {headline}
             <span className="text-sm opacity-80"> {unit} this week</span>
           </span>
@@ -400,7 +554,7 @@ function StrengthStats() {
           label="Gym sessions completed"
           value={compliance.due ? compliance.done : null}
           unit={compliance.due ? `of ${compliance.due}` : undefined}
-          tone="charcoal"
+          tone="navy"
           icon={Dumbbell}
           emptyText="None due yet"
         />
@@ -408,7 +562,7 @@ function StrengthStats() {
           label="Volume load this week"
           value={volume > 0 ? Math.round(volume).toLocaleString('en-US') : null}
           unit={volume > 0 ? 'kg' : undefined}
-          tone="ocean"
+          tone="amber"
           icon={Zap}
           emptyText="No loaded sets yet"
         />

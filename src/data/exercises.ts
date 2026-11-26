@@ -71,6 +71,102 @@ export const EXERCISES = [
     alternatives: ['Pallof press'],
   },
 
+  // --- LEG-K (knee prehab, from 2026-11-26) ----------------------------------
+  {
+    id: 'goblet-box-squat',
+    name: 'Goblet box squat',
+    category: 'lower-body',
+    muscleFocus: 'Quads, glutes; closed-chain knee strength',
+    logKind: 'loaded',
+    alternatives: [],
+  },
+  {
+    id: 'box-squat',
+    name: 'Back squat to a box',
+    category: 'lower-body',
+    muscleFocus: 'Quads, glutes, adductors; controlled depth',
+    logKind: 'loaded',
+    alternatives: ['Back squat to parallel'],
+  },
+  {
+    id: 'leg-press',
+    name: 'Leg press',
+    category: 'lower-body',
+    muscleFocus: 'Quads, glutes; closed-chain knee strength',
+    logKind: 'loaded',
+    alternatives: [],
+  },
+  {
+    id: 'step-up',
+    name: 'Step-up to a low box',
+    category: 'lower-body',
+    muscleFocus: 'Quads, glutes, single-leg knee control',
+    logKind: 'unilateral',
+    alternatives: ['Reverse lunge, only after 2–3 symptom-free weeks'],
+  },
+  {
+    id: 'leg-extension-90-45',
+    name: 'Leg extension, 90–45° only',
+    category: 'lower-body',
+    muscleFocus: 'Quads in a range that spares the ACL',
+    logKind: 'loaded',
+    alternatives: [],
+    caution: 'Stop at 45° of knee bend: never straighten the knee fully against the pad.',
+  },
+  {
+    id: 'hip-thrust',
+    name: 'Hip thrust',
+    category: 'lower-body',
+    muscleFocus: 'Glutes, hamstrings',
+    logKind: 'loaded',
+    alternatives: ['Glute bridge'],
+  },
+  {
+    id: 'hip-abduction-machine',
+    name: 'Hip abduction machine',
+    category: 'lower-body',
+    muscleFocus: 'Glute medius, hip abductors',
+    logKind: 'loaded',
+    alternatives: ['Banded side steps'],
+  },
+  {
+    id: 'bodyweight-box-squat',
+    name: 'Bodyweight box squat',
+    category: 'warm-up',
+    muscleFocus: 'Squat pattern to a set depth',
+    alternatives: [],
+  },
+
+  // --- Knee routine (twice a day, not a session) -----------------------------
+  {
+    id: 'knee-routine',
+    name: 'Knee routine',
+    category: 'knee',
+    muscleFocus: 'Heel slides, wall slides, quad sets · twice a day',
+    alternatives: [],
+  },
+  {
+    id: 'heel-slides',
+    name: 'Heel slides',
+    category: 'knee',
+    muscleFocus: 'Knee flexion range',
+    alternatives: [],
+  },
+  {
+    id: 'knee-wall-slides',
+    name: 'Wall slides (knee)',
+    category: 'knee',
+    muscleFocus: 'Knee flexion range with gravity assist',
+    alternatives: [],
+  },
+  {
+    id: 'quad-sets',
+    name: 'Quad sets',
+    category: 'knee',
+    muscleFocus: 'Quad activation, full knee extension',
+    alternatives: [],
+  },
+
   // --- PUSH ----------------------------------------------------------------
   {
     id: 'barbell-bench-press',

@@ -21,7 +21,7 @@ interface TooltipCardProps {
 function TooltipCard({ active, payload, label, format }: TooltipCardProps) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-charcoal text-ink-inverse rounded-xl px-3 py-2 text-sm shadow-lg">
+    <div className="bg-navy text-ink-inverse rounded-xl px-3 py-2 text-sm shadow-lg">
       <p className="font-semibold">{String(label ?? '')}</p>
       {payload.map((p) =>
         typeof p.value === 'number' ? (

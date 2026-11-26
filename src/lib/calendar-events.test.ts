@@ -44,8 +44,15 @@ describe('calendar event derivation', () => {
     expect(byKey('w03-thu-ice').summary).toBe('ICE · Ice Hockey')
     expect(byKey('w02-thu-choice').summary).toBe('RUN · Recovery/Easy 25–30 min or Football')
     expect(byKey('w02-thu-choice').sessionIds).toEqual(['w02-thu-run', 'w02-thu-soc'])
-    expect(byKey('w12-sat-race').summary).toBe('RACE · Half Marathon')
-    expect(byKey('w12-sat-race').description).toContain('21.1 km')
+    expect(byKey('w10-fri-bike').summary).toBe('BIKE · Bike 30 min test')
+    expect(byKey('w12-mon-leg').summary).toBe('LEG · Leg Strength — Knee A')
+    expect(byKey('w16-fri-run').summary).toBe('RUN · Walk–jog test 1')
+    expect(byKey('w18-mon-ice').summary).toBe('ICE · Ice Hockey')
+    expect(byKey('w18-mon-ice').description.split(/\n/)).toEqual([
+      'IIHF Division IIB',
+      'Hybrid 21 · w18-mon-ice',
+    ])
+    expect(all.some((e) => e.slug === 'race')).toBe(false)
     expect(byKey('w03-tue-run').description).toContain('Hybrid 21 · w03-tue-run')
   })
 
@@ -53,6 +60,6 @@ describe('calendar event derivation', () => {
     const upcoming = deriveCalendarEvents(PLANNED_SESSIONS, { from: '2026-09-29' })
     expect(upcoming[0]).toMatchObject({ key: 'w02-tue-run', date: '2026-09-29' })
     expect(upcoming.every((e) => e.date >= '2026-09-29')).toBe(true)
-    expect(upcoming).toHaveLength(92)
+    expect(upcoming).toHaveLength(212)
   })
 })

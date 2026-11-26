@@ -1,5 +1,12 @@
 import { getExercise } from '@/data/exercises'
-import { getIntensityGuide, INTENSITY_NOTICE, RUN_COACHING_RULES } from '@/data/running-plan'
+import {
+  BIKE_COACHING_RULES,
+  getIntensityGuide,
+  INTENSITY_NOTICE,
+  KNEE_RULES,
+  RUN_COACHING_RULES,
+  RUN_TEST_CRITERIA,
+} from '@/data/running-plan'
 import { getTemplate } from '@/data/workout-templates'
 import {
   estimateTemplateMinutes,
@@ -52,6 +59,11 @@ function segmentLabel(segment: RunSegment): { label: string; detail?: string } {
         label: `${range(segment.reps)} × ${segment.seconds} s relaxed strides`,
         detail: segment.optional ? 'Optional' : undefined,
       }
+    case 'walk-jog':
+      return {
+        label: `${segment.reps} × (${segment.jogMinutes} min easy jog + ${segment.walkMinutes} min walk)`,
+        detail: 'Flat ground',
+      }
   }
 }
 
@@ -63,6 +75,7 @@ export function sessionDurationRange(
     const range = runDurationRange(session.run)
     return range ? { range, estimated: false } : undefined
   }
+  if (session.bike) return { range: session.bike.minutes, estimated: false }
   if (session.templateId) {
     return { range: estimateTemplateMinutes(getTemplate(session.templateId)), estimated: true }
   }
@@ -76,13 +89,74 @@ export function sessionDurationLabel(session: PlannedSession): string | undefine
     if (duration) return formatMinutesRange(duration)
     if (session.run.distanceKm) return `${session.run.distanceKm.toFixed(1)} km`
   }
+  if (session.bike) return formatMinutesRange(session.bike.minutes)
   if (session.templateId)
     return `≈ ${formatMinutesRange(estimateTemplateMinutes(getTemplate(session.templateId)))}`
   return undefined
 }
 
+/** ACL walk–jog test: criteria and knee rules instead of pace targets. */
+function returnToRunSections(session: PlannedSession): ContentSection[] {
+  const run = session.run!
+  const guide = getIntensityGuide('easy')
+  return [
+    {
+      id: 'plan',
+      title: 'Run plan',
+      layout: 'sequence',
+      items: run.segments.map((segment, i) => ({ id: `seg-${i}`, ...segmentLabel(segment) })),
+      note: run.prescription,
+    },
+    {
+      id: 'criteria',
+      title: 'Run-test criteria',
+      layout: 'notes',
+      items: RUN_TEST_CRITERIA.map((c, i) => ({ id: `crit-${i}`, label: c })),
+      note: 'Only if all of these hold; otherwise ride BIKE for the same time.',
+    },
+    {
+      id: 'targets',
+      title: 'Targets',
+      layout: 'facts',
+      items: [
+        { id: 'rpe', label: 'RPE', detail: range(guide.rpe) },
+        { id: 'talk', label: 'Talk test', detail: guide.talkTest },
+      ],
+    },
+    {
+      id: 'tactics',
+      title: 'Knee rules',
+      layout: 'notes',
+      items: KNEE_RULES.map((rule, i) => ({ id: `rule-${i}`, label: rule })),
+    },
+  ]
+}
+
+function bikeSections(session: PlannedSession): ContentSection[] {
+  const bike = session.bike!
+  return [
+    {
+      id: 'plan',
+      title: 'Bike plan',
+      layout: 'sequence',
+      items: bike.segments.map((s, i) => ({ id: `seg-${i}`, label: s.label, detail: s.detail })),
+      note: bike.prescription,
+    },
+    {
+      id: 'tactics',
+      title: 'Tactics',
+      layout: 'notes',
+      items: [...BIKE_COACHING_RULES, ...KNEE_RULES].map((rule, i) => ({
+        id: `rule-${i}`,
+        label: rule,
+      })),
+    },
+  ]
+}
+
 function runSections(session: PlannedSession): ContentSection[] {
   const run = session.run!
+  if (run.returnToRun) return returnToRunSections(session)
   const guide = getIntensityGuide(run.primaryIntensity)
   const hr = run.hr ?? guide.hr
   const pace = run.paceSecPerKm ?? guide.paceSecPerKm
@@ -194,9 +268,16 @@ function gymSections(session: PlannedSession): ContentSection[] {
 /** Warm-up, main work/tactics and cooldown sections derived from the immutable plan. */
 export function sessionSections(session: PlannedSession): ContentSection[] {
   if (session.run) return runSections(session)
+  if (session.bike) return bikeSections(session)
   if (session.templateId) return gymSections(session)
   return []
 }
+
+const GYM_TYPES = new Set(['leg', 'push', 'pull', 'full'])
+
+/** Days with gym work show the gym locker row. */
+export const hasGymSession = (sessions: readonly PlannedSession[]) =>
+  sessions.some((s) => GYM_TYPES.has(s.type))
 
 /** ICE and SOC complete with one tap and have no data fields. */
 export const isOneTap = (session: PlannedSession) =>

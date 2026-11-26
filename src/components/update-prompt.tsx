@@ -19,12 +19,12 @@ export function UpdatePrompt() {
           exit={{ opacity: 0, y: -8 }}
           className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+8px)] z-50 flex justify-center px-4"
         >
-          <div className="bg-charcoal text-ink-inverse flex items-center gap-1 rounded-full py-1 pr-1 pl-4 text-sm font-medium shadow-md">
+          <div className="bg-navy text-ink-inverse flex items-center gap-1 rounded-full py-1 pr-1 pl-4 text-sm font-medium shadow-md">
             Update available
             <button
               type="button"
               onClick={() => void updateServiceWorker(true)}
-              className="bg-mint text-charcoal inline-flex h-11 items-center gap-1.5 rounded-full px-4 font-semibold"
+              className="bg-amber text-navy inline-flex h-11 items-center gap-1.5 rounded-full px-4 font-semibold"
             >
               <RefreshCw aria-hidden className="size-4" />
               Reload

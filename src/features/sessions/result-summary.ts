@@ -29,6 +29,12 @@ export function keyResult(log: SessionLog): string {
       const r = log.result
       return `${r.distanceKm.toFixed(2)} km · ${formatDuration(r.durationSec)} · ${formatPace(r.avgPaceSecPerKm)}/km · ${r.avgHr} bpm`
     }
+    case 'bike': {
+      const r = log.result
+      return [formatDuration(r.durationSec), r.avgHr ? `${r.avgHr} bpm` : undefined]
+        .filter(Boolean)
+        .join(' · ')
+    }
     case 'gym': {
       const volume = totalVolumeLoad(log.exercises)
       const count = `${log.exercises.length} exercise${log.exercises.length === 1 ? '' : 's'}`
@@ -91,6 +97,33 @@ export function resultRows(log: SessionLog): ResultRow[] {
         if (value !== undefined) rows.push({ label, value: `${value}${unit}` })
       }
       if (r.talkTest) rows.push({ label: 'Talk test', value: TALK_TEST_LABEL[r.talkTest] })
+      return rows
+    }
+    case 'bike': {
+      const r = log.result
+      const rows: ResultRow[] = [{ label: 'Time', value: formatDuration(r.durationSec) }]
+      const hr: [string, number | undefined][] = [
+        ['Avg HR', r.avgHr],
+        ['Max HR', r.maxHr],
+      ]
+      for (const [label, value] of hr)
+        if (value !== undefined) rows.push({ label, value: `${value} bpm` })
+      r.hrZonesSec?.forEach((sec, i) => {
+        if (sec !== undefined) rows.push({ label: `HR Zone ${i + 1}`, value: formatDuration(sec) })
+      })
+      const optional: [string, number | undefined, string][] = [
+        ['Aerobic TE', r.aerobicTe, ''],
+        ['Anaerobic TE', r.anaerobicTe, ''],
+        ['Distance', r.distanceKm, ' km'],
+        ['Avg Cadence', r.avgCadenceRpm, ' rpm'],
+        ['Avg Power', r.avgPowerW, ' W'],
+        ['Session RPE', r.rpe, ' / 10'],
+        ['Knee pain during', r.kneePainDuring, ' / 10'],
+        ['Knee pain after', r.kneePainAfter, ' / 10'],
+      ]
+      for (const [label, value, unit] of optional) {
+        if (value !== undefined) rows.push({ label, value: `${value}${unit}` })
+      }
       return rows
     }
     case 'gym':

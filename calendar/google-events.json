@@ -2,7 +2,7 @@
   "calendarName": "Hybrid21",
   "calendarId": "30af455f194355ad48ca290c36803630c63d76ca22ccc44e1060f9cab072c5e0@group.calendar.google.com",
   "syncedFrom": "2026-09-29",
-  "syncedAt": "2026-11-15",
+  "syncedAt": "2026-11-26",
   "events": {
     "w02-tue-mob": {
       "eventId": "0uopajt234avo7o7e8o7f2uhcc",
@@ -448,113 +448,833 @@
       "summary": "FULL · Full Body B",
       "colorId": "6"
     },
-    "w10-thu-ice": {
-      "eventId": "p6amk1le42ebbp9k6rsq8g0nbk",
-      "date": "2026-11-26",
-      "summary": "ICE · Ice Hockey (optional)",
-      "colorId": "7"
+    "w10-fri-bike": {
+      "eventId": "02i8pb29ejo8emnbbmdu7usbjo",
+      "date": "2026-11-27",
+      "summary": "BIKE · Bike 30 min test",
+      "colorId": "5"
     },
-    "w10-thu-run": {
-      "eventId": "sbhsap47bceq2bg51ftcilkqdo",
-      "date": "2026-11-26",
-      "summary": "RUN · Easy 35 min",
-      "colorId": "9"
-    },
-    "w10-sat-long": {
-      "eventId": "aqa0vl37sgcr6vqmmgtm2r6sjk",
-      "date": "2026-11-28",
-      "summary": "LONG · Easy 80 min",
-      "colorId": "1"
-    },
-    "w10-sun-ice": {
-      "eventId": "fjmmg4mnr5l5v3dnq06toctvvk",
+    "w10-sun-bike": {
+      "eventId": "pm9hd5unmdp0k019s5dsj5kusc",
       "date": "2026-11-29",
-      "summary": "ICE · Ice Hockey",
-      "colorId": "7"
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
     },
-    "w11-mon-full": {
-      "eventId": "vlqs7blgia8t7cidgb25bhujkk",
+    "w11-mon-push": {
+      "eventId": "mdh57osrabr89m22jhinvach3s",
       "date": "2026-11-30",
-      "summary": "FULL · Full Body A",
-      "colorId": "6"
-    },
-    "w11-tue-mob": {
-      "eventId": "u7gherdh030v7m9dkqlqlrddu0",
-      "date": "2026-12-01",
-      "summary": "MOB · Mobility + Core A",
-      "colorId": "2"
-    },
-    "w11-tue-run": {
-      "eventId": "g725dt4m7nu1mrvkjn5bmkarvk",
-      "date": "2026-12-01",
-      "summary": "RUN · 2 × 10 min HM effort",
+      "summary": "PUSH · Upper Body",
       "colorId": "9"
     },
-    "w11-wed-full": {
-      "eventId": "65bufbogu9bkpls57h2av9t87g",
-      "date": "2026-12-02",
-      "summary": "FULL · Full Body B",
-      "colorId": "6"
+    "w11-tue-bike": {
+      "eventId": "d0vjljvirmn6ea8bsiju1ooouc",
+      "date": "2026-12-01",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
     },
-    "w11-thu-ice": {
-      "eventId": "gve1kghvdsi2c572epfls00iac",
+    "w11-thu-pull": {
+      "eventId": "hfli62go9jntbi54stgk1nvlmc",
       "date": "2026-12-03",
-      "summary": "ICE · Ice Hockey (optional)",
-      "colorId": "7"
-    },
-    "w11-thu-run": {
-      "eventId": "rg4von42a30g7iiv9usdn6d8h8",
-      "date": "2026-12-03",
-      "summary": "RUN · Easy 30 min",
+      "summary": "PULL · Upper Body",
       "colorId": "9"
     },
-    "w11-sat-long": {
-      "eventId": "r2rqrmj7qpf69t4966vp73rr9g",
+    "w11-fri-bike": {
+      "eventId": "toiosjfo0m4590hgicild5p2fk",
+      "date": "2026-12-04",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w11-sat-bike": {
+      "eventId": "ol1i14n4a7d198917l3e516ocg",
       "date": "2026-12-05",
-      "summary": "LONG · Easy 65 min, last 10 at HM effort",
+      "summary": "BIKE · Bike 40 min",
+      "colorId": "5"
+    },
+    "w12-mon-leg": {
+      "eventId": "1cihsg2qu87difad3iic1optnk",
+      "date": "2026-12-07",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w12-tue-push": {
+      "eventId": "kpvje5orjt998gcf5fcdrm1veo",
+      "date": "2026-12-08",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w12-wed-bike": {
+      "eventId": "21htflamleka6tbhv4hpm9iklo",
+      "date": "2026-12-09",
+      "summary": "BIKE · Bike 35 min",
+      "colorId": "5"
+    },
+    "w12-wed-mob": {
+      "eventId": "eu0ajh9b9v91m9tmpg4vghi0cg",
+      "date": "2026-12-09",
+      "summary": "MOB · Mobility + Core A",
       "colorId": "1"
     },
-    "w11-sun-ice": {
-      "eventId": "ukhhbgq1kqql14f721pj8p6hcc",
-      "date": "2026-12-06",
-      "summary": "ICE · Ice Hockey",
-      "colorId": "7"
-    },
-    "w12-mon-full": {
-      "eventId": "gmuuc676abfkbfp29s7votkoas",
-      "date": "2026-12-07",
-      "summary": "FULL · Full Body A",
-      "colorId": "6"
-    },
-    "w12-tue-mob": {
-      "eventId": "r6ka34fnc1gphn44d8mciat5p0",
-      "date": "2026-12-08",
-      "summary": "MOB · Mobility + Core B (light)",
-      "colorId": "2"
-    },
-    "w12-tue-run": {
-      "eventId": "b7rtdh04744s8e1om9thktfh7o",
-      "date": "2026-12-08",
-      "summary": "RUN · Easy 30 min + strides",
+    "w12-thu-pull": {
+      "eventId": "sqtisn85tm345sjuk6odu6qfl4",
+      "date": "2026-12-10",
+      "summary": "PULL · Upper Body",
       "colorId": "9"
     },
-    "w12-thu-ice": {
-      "eventId": "qa51o05cnhfrg9q3i49bb9umio",
-      "date": "2026-12-10",
-      "summary": "ICE · Ice Hockey (optional)",
-      "colorId": "7"
-    },
-    "w12-thu-run": {
-      "eventId": "r5rq188g948sup29k6u0etca6o",
-      "date": "2026-12-10",
-      "summary": "RUN · Very easy 20 min",
-      "colorId": "9"
-    },
-    "w12-sat-race": {
-      "eventId": "rbjsdu4mmr4hbf4gkqemov7e70",
+    "w12-sat-bike": {
+      "eventId": "ps9gu7jh4l5b40a1oi592hthbk",
       "date": "2026-12-12",
-      "summary": "RACE · Half Marathon",
-      "colorId": "11"
+      "summary": "BIKE · Bike 45 min",
+      "colorId": "5"
+    },
+    "w12-sun-ice": {
+      "eventId": "bjqtbrmbuovldh18lm2mvsemhc",
+      "date": "2026-12-13",
+      "summary": "ICE · Test skate 1",
+      "colorId": "8"
+    },
+    "w13-mon-leg": {
+      "eventId": "qo9dl6ef8g6pbcqrgdkv1so5a8",
+      "date": "2026-12-14",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w13-tue-push": {
+      "eventId": "mdfi1c4ok49rd0hjqgslpdv3qo",
+      "date": "2026-12-15",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w13-wed-bike": {
+      "eventId": "o6739me3ssi2elr6ja4iqhmps8",
+      "date": "2026-12-16",
+      "summary": "BIKE · Bike 40 min",
+      "colorId": "5"
+    },
+    "w13-wed-mob": {
+      "eventId": "mm4g484d88qvjrqrlco81dn4hg",
+      "date": "2026-12-16",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w13-thu-pull": {
+      "eventId": "jgpm67othi3dcjpmcaa3nfi4g8",
+      "date": "2026-12-17",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w13-sat-bike": {
+      "eventId": "b6maf3on3dm48acqjf4q1mtil8",
+      "date": "2026-12-19",
+      "summary": "BIKE · Bike 45–50 min",
+      "colorId": "5"
+    },
+    "w13-sun-ice": {
+      "eventId": "uuelo864ns9amgdpr5u575lvas",
+      "date": "2026-12-20",
+      "summary": "ICE · Test skate 2",
+      "colorId": "8"
+    },
+    "w14-mon-leg": {
+      "eventId": "n09lvm6kaiokbnsq0lpho0om2k",
+      "date": "2026-12-21",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w14-tue-push": {
+      "eventId": "8v832rd10ms5i28f72v0ersqq0",
+      "date": "2026-12-22",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w14-wed-bike": {
+      "eventId": "vhifkivmak54cj8palsfjc0c6s",
+      "date": "2026-12-23",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w14-wed-mob": {
+      "eventId": "dllnhj7d0743sjvhbgd8qr19co",
+      "date": "2026-12-23",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w14-thu-pull": {
+      "eventId": "9eiosnfec50pi1rg57ccpq7lig",
+      "date": "2026-12-24",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w14-fri-bike": {
+      "eventId": "dc6ba89ppjbtjl9iif21l042as",
+      "date": "2026-12-25",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w14-sat-leg": {
+      "eventId": "bhm0qtu2kku5295fhpnoaqibic",
+      "date": "2026-12-26",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w15-mon-leg": {
+      "eventId": "ant5hke4957ttr1uc9cmikmed0",
+      "date": "2026-12-28",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w15-tue-push": {
+      "eventId": "kp5ds1l340d5mt5ljpoqce15gc",
+      "date": "2026-12-29",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w15-wed-bike": {
+      "eventId": "j6jgprrvmcn4gkodc7dpl4m284",
+      "date": "2026-12-30",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w15-wed-mob": {
+      "eventId": "m8e4e0dcjg053lqnd84rnai6dk",
+      "date": "2026-12-30",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w15-sat-pull": {
+      "eventId": "49i8c2kbd42eh43gfot24ihtv4",
+      "date": "2027-01-02",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w16-mon-leg": {
+      "eventId": "ue8e42404njhs2v4uqfdq7p9vc",
+      "date": "2027-01-04",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w16-tue-push": {
+      "eventId": "vj1stvn834bqhk716mn2f9t5r8",
+      "date": "2027-01-05",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w16-wed-bike": {
+      "eventId": "r4q6segjsa5jb5imlb2e047lqs",
+      "date": "2027-01-06",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w16-wed-mob": {
+      "eventId": "5k7tjksbq8eras55tfvkcjajbo",
+      "date": "2027-01-06",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w16-thu-pull": {
+      "eventId": "h9ddn3qtqa3jc663frj6bugpj0",
+      "date": "2027-01-07",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w16-fri-run": {
+      "eventId": "777c73oe705sk2esu7am8g1qn0",
+      "date": "2027-01-08",
+      "summary": "RUN · Walk–jog test 1",
+      "colorId": "5"
+    },
+    "w16-sat-leg": {
+      "eventId": "ld7r0djgcf97mcosh3oti4m40c",
+      "date": "2027-01-09",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w16-sun-ice": {
+      "eventId": "dnam8jnqsuiur7bmdhqcjvurkg",
+      "date": "2027-01-10",
+      "summary": "ICE · Test skate 3",
+      "colorId": "8"
+    },
+    "w17-mon-leg": {
+      "eventId": "jb0lka46g01htfan091r7r77es",
+      "date": "2027-01-11",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w17-tue-push": {
+      "eventId": "1ehd54h7h9md37fgdgir17nb00",
+      "date": "2027-01-12",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w17-wed-bike": {
+      "eventId": "q6iep1avt1v463dfjuiml4dm60",
+      "date": "2027-01-13",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w17-wed-run": {
+      "eventId": "tlkhk9ivd087q4cp19i7vphrso",
+      "date": "2027-01-13",
+      "summary": "RUN · Walk–jog test 2",
+      "colorId": "5"
+    },
+    "w17-thu-pull": {
+      "eventId": "n0siv9fhu8pgjq0b8tkj0h179s",
+      "date": "2027-01-14",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w17-fri-bike": {
+      "eventId": "3aktjq50qgojc7mj85fecinbf8",
+      "date": "2027-01-15",
+      "summary": "BIKE · Bike 20 min",
+      "colorId": "5"
+    },
+    "w17-sun-ice": {
+      "eventId": "ugjtjqt1kesgujdbqqacgponos",
+      "date": "2027-01-17",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w18-mon-ice": {
+      "eventId": "iejrpr0bi98752c9jfa4ga5mos",
+      "date": "2027-01-18",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w18-tue-ice": {
+      "eventId": "ut5d2ssb02gqg30d74trm1d60k",
+      "date": "2027-01-19",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w18-wed-ice": {
+      "eventId": "80q2d9qu28t672sfrki3iefcok",
+      "date": "2027-01-20",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w18-thu-ice": {
+      "eventId": "u4p6tpbp0h69lpd5oe7cjnig40",
+      "date": "2027-01-21",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w18-fri-ice": {
+      "eventId": "kaf2s6ui9nvtddkelpu9vai24g",
+      "date": "2027-01-22",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w18-sat-ice": {
+      "eventId": "jh5ont2oi84qc309lgr68updsk",
+      "date": "2027-01-23",
+      "summary": "ICE · Ice Hockey",
+      "colorId": "8"
+    },
+    "w19-mon-leg": {
+      "eventId": "393564jbtifbbilkn5m6t9i0eo",
+      "date": "2027-01-25",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w19-tue-push": {
+      "eventId": "199r4gbvhmjthc33ako70j342k",
+      "date": "2027-01-26",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w19-wed-bike": {
+      "eventId": "nh85bsmkdnrt899ulkeelotdbs",
+      "date": "2027-01-27",
+      "summary": "BIKE · Bike 40 min",
+      "colorId": "5"
+    },
+    "w19-wed-mob": {
+      "eventId": "3el33lm0nmf79iejaau735oskg",
+      "date": "2027-01-27",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w19-thu-pull": {
+      "eventId": "97k01223fe582tjj006goui7og",
+      "date": "2027-01-28",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w19-fri-run": {
+      "eventId": "64rbhcchuv4ctfmtmnmgmclr38",
+      "date": "2027-01-29",
+      "summary": "RUN · Walk–jog 10 × (1/1)",
+      "colorId": "5"
+    },
+    "w19-sat-bike": {
+      "eventId": "88c73ti3v1b9odj81vgct5f0ms",
+      "date": "2027-01-30",
+      "summary": "BIKE · Bike 45–60 min",
+      "colorId": "5"
+    },
+    "w20-mon-leg": {
+      "eventId": "p76knk34j7j45hjdp54kg6g330",
+      "date": "2027-02-01",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w20-tue-push": {
+      "eventId": "m3o55k157lbgt9rp8cvafelva4",
+      "date": "2027-02-02",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w20-wed-bike": {
+      "eventId": "lr75teiplguarjkf4a4fd2umis",
+      "date": "2027-02-03",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w20-wed-mob": {
+      "eventId": "s3s1ntldvvmfv0f13mm5g0fgpc",
+      "date": "2027-02-03",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w20-thu-pull": {
+      "eventId": "pccoae3ogii3ito3m6039m6vis",
+      "date": "2027-02-04",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w20-fri-run": {
+      "eventId": "c9shbt7j5lvme19s6lot24mnb4",
+      "date": "2027-02-05",
+      "summary": "RUN · Walk–jog 8 × (2/1)",
+      "colorId": "5"
+    },
+    "w20-sat-leg": {
+      "eventId": "f4kprocgmr4pdtpcdv32ue9itg",
+      "date": "2027-02-06",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w21-mon-leg": {
+      "eventId": "5cqns01ntlh5l1l1mbi15plro0",
+      "date": "2027-02-08",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w21-tue-push": {
+      "eventId": "bmioqe18p0m1v37f0t12d8m6ic",
+      "date": "2027-02-09",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w21-wed-bike": {
+      "eventId": "nn59r4eep8b8j95bhj9o96hh5g",
+      "date": "2027-02-10",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w21-wed-mob": {
+      "eventId": "io12vmn1pavpqvej64ithkbnv8",
+      "date": "2027-02-10",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w21-thu-pull": {
+      "eventId": "usdrmv1q5rlgjt7b9l1d7u8etk",
+      "date": "2027-02-11",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w21-fri-run": {
+      "eventId": "i61bbl1381kplbjipsk1q9vlos",
+      "date": "2027-02-12",
+      "summary": "RUN · Walk–jog 6 × (3/1)",
+      "colorId": "5"
+    },
+    "w21-sat-leg": {
+      "eventId": "9eq8v8khldgrmjucmanugk5p10",
+      "date": "2027-02-13",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w22-mon-leg": {
+      "eventId": "cjqdh4sjcpt2co1bm5kj81ujq8",
+      "date": "2027-02-15",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w22-tue-push": {
+      "eventId": "pcb58ilr7s97o0i4kedj0esntc",
+      "date": "2027-02-16",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w22-wed-bike": {
+      "eventId": "932h5cga69r8ki77qvjieupdmc",
+      "date": "2027-02-17",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w22-wed-mob": {
+      "eventId": "nu7o5uhcrmrhaftk193b2vlik0",
+      "date": "2027-02-17",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w22-thu-pull": {
+      "eventId": "ip699gob6odkhgle27i8ska2a0",
+      "date": "2027-02-18",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w22-fri-run": {
+      "eventId": "j3tpkpiqot58ag28tft9f72vbs",
+      "date": "2027-02-19",
+      "summary": "RUN · Walk–jog 8 × (2/1)",
+      "colorId": "5"
+    },
+    "w22-sat-bike": {
+      "eventId": "antde8vai8ui9gqt2pdlhlqfi0",
+      "date": "2027-02-20",
+      "summary": "BIKE · Bike 45 min",
+      "colorId": "5"
+    },
+    "w23-mon-leg": {
+      "eventId": "uqnu12onrakrl4l37f9q904pmc",
+      "date": "2027-02-22",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w23-tue-push": {
+      "eventId": "63s597peg0v1v913b0v4kaqrm8",
+      "date": "2027-02-23",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w23-wed-bike": {
+      "eventId": "5qpjqta90p91844q49foebsoto",
+      "date": "2027-02-24",
+      "summary": "BIKE · Bike 40 min",
+      "colorId": "5"
+    },
+    "w23-wed-mob": {
+      "eventId": "9377ln2fhbir9l0r760gnfbe6o",
+      "date": "2027-02-24",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w23-thu-pull": {
+      "eventId": "gscp9tb6e5nh4uftuidmglv9a4",
+      "date": "2027-02-25",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w23-fri-run": {
+      "eventId": "ofqm4mhvrdtia4ntvhvoq791ko",
+      "date": "2027-02-26",
+      "summary": "RUN · Walk–jog 5 × (4/1)",
+      "colorId": "5"
+    },
+    "w23-sat-bike": {
+      "eventId": "3bo224aht092gh7hfjkbpuioak",
+      "date": "2027-02-27",
+      "summary": "BIKE · Bike 45–60 min",
+      "colorId": "5"
+    },
+    "w24-mon-leg": {
+      "eventId": "pa0jl5kp30afol8pmhusja1g98",
+      "date": "2027-03-01",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w24-tue-push": {
+      "eventId": "4lo5h2lfn1prbaoons3bpc7iec",
+      "date": "2027-03-02",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w24-wed-bike": {
+      "eventId": "gcopkctu295bbs6vvr6ufs99mg",
+      "date": "2027-03-03",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w24-wed-mob": {
+      "eventId": "gitj8h213urv0vq3jhir7fvo58",
+      "date": "2027-03-03",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w24-thu-pull": {
+      "eventId": "j6brp1uvovt1f9fr2n6mhbt88s",
+      "date": "2027-03-04",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w24-fri-run": {
+      "eventId": "pcf4o90vdpbigerijdl1girt20",
+      "date": "2027-03-05",
+      "summary": "RUN · Walk–jog 4 × (5/1)",
+      "colorId": "5"
+    },
+    "w24-sat-leg": {
+      "eventId": "6ef524uvetvtvd97ope8bha32s",
+      "date": "2027-03-06",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w25-mon-leg": {
+      "eventId": "le2d9a4bjt1ol5vsgojflpomes",
+      "date": "2027-03-08",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w25-tue-push": {
+      "eventId": "3et1icrm1ah48v2rip18jcughs",
+      "date": "2027-03-09",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w25-wed-bike": {
+      "eventId": "4vbkdp0pum365m2k34efjgcfik",
+      "date": "2027-03-10",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w25-wed-mob": {
+      "eventId": "q0k4jg7l75gbtvq25tcaal6jec",
+      "date": "2027-03-10",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w25-thu-pull": {
+      "eventId": "o47opl19v36uqlbgqil53qmkp0",
+      "date": "2027-03-11",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w25-fri-run": {
+      "eventId": "3errjnkqb5f8fn94j4ft5juurc",
+      "date": "2027-03-12",
+      "summary": "RUN · Easy run 20 min",
+      "colorId": "5"
+    },
+    "w25-sat-leg": {
+      "eventId": "81tfvgkhcqaj10b5io74scttbk",
+      "date": "2027-03-13",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w26-mon-leg": {
+      "eventId": "s1tq56esca1pv4rs9cb1c9amuo",
+      "date": "2027-03-15",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w26-tue-push": {
+      "eventId": "s3t8iba5v8sks0a6pg5ehp7keg",
+      "date": "2027-03-16",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w26-wed-bike": {
+      "eventId": "m7sg5u9tj8j2utqegn7fae3c3s",
+      "date": "2027-03-17",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w26-wed-mob": {
+      "eventId": "583oagksfvmmhbtlov4sd4i69k",
+      "date": "2027-03-17",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w26-thu-pull": {
+      "eventId": "hupau6u7fah09klrtssmh0rr48",
+      "date": "2027-03-18",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w26-fri-run": {
+      "eventId": "fof2hsohs4srur5kfbhcichgao",
+      "date": "2027-03-19",
+      "summary": "RUN · Easy run 15 min",
+      "colorId": "5"
+    },
+    "w26-sat-bike": {
+      "eventId": "kibol6k33all5dan5ri2m4fofc",
+      "date": "2027-03-20",
+      "summary": "BIKE · Bike 45 min",
+      "colorId": "5"
+    },
+    "w27-mon-leg": {
+      "eventId": "n6rkhuh3qdqn2qhn2gsf57c42g",
+      "date": "2027-03-22",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w27-tue-push": {
+      "eventId": "vu1ncepsn41re64uht3dl9fhcs",
+      "date": "2027-03-23",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w27-wed-bike": {
+      "eventId": "o2ggcqnoloeqs1q4dj9g5dt510",
+      "date": "2027-03-24",
+      "summary": "BIKE · Bike 40 min",
+      "colorId": "5"
+    },
+    "w27-wed-mob": {
+      "eventId": "0btj8ah7ep3gptglvab4fv5kfo",
+      "date": "2027-03-24",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w27-thu-pull": {
+      "eventId": "fmp96qosg7r0p1jt80c58q9luk",
+      "date": "2027-03-25",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w27-fri-run": {
+      "eventId": "bvdmtls73k6tdao9jrh1dkq57s",
+      "date": "2027-03-26",
+      "summary": "RUN · Easy run 25 min",
+      "colorId": "5"
+    },
+    "w27-sat-bike": {
+      "eventId": "sp1qfom3fiohelsa3lrb5u9t14",
+      "date": "2027-03-27",
+      "summary": "BIKE · Bike 45–60 min",
+      "colorId": "5"
+    },
+    "w28-mon-leg": {
+      "eventId": "g1kpfv0lvdsm7rojr98jr68ko0",
+      "date": "2027-03-29",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w28-tue-push": {
+      "eventId": "p21rch9hsjc8tfm2g3hgola2m0",
+      "date": "2027-03-30",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w28-wed-bike": {
+      "eventId": "8om2nbooh99ov3f99cfvg6bc0s",
+      "date": "2027-03-31",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w28-wed-mob": {
+      "eventId": "iac2tl65s1jsqoif28chpub75s",
+      "date": "2027-03-31",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w28-thu-pull": {
+      "eventId": "cqfg3paud2fb31up2g77l96ihg",
+      "date": "2027-04-01",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w28-fri-run": {
+      "eventId": "bq495t5ahb97uf2fgtkucjo5nc",
+      "date": "2027-04-02",
+      "summary": "RUN · Easy run 30 min",
+      "colorId": "5"
+    },
+    "w28-sat-leg": {
+      "eventId": "lgvtm6mi49pd79q9d88fk669do",
+      "date": "2027-04-03",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w29-mon-leg": {
+      "eventId": "en4fl3i9n70l7sjlu0ojq2q3p0",
+      "date": "2027-04-05",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w29-tue-push": {
+      "eventId": "pgqp6jsbmrhcgm8hvbu5q7pnj8",
+      "date": "2027-04-06",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w29-wed-bike": {
+      "eventId": "f9rm99ij636562tiugha5d75fs",
+      "date": "2027-04-07",
+      "summary": "BIKE · Bike 40 min · intervals",
+      "colorId": "5"
+    },
+    "w29-wed-mob": {
+      "eventId": "4jphq0j6elt8c89n2v3abt3564",
+      "date": "2027-04-07",
+      "summary": "MOB · Mobility + Core B",
+      "colorId": "1"
+    },
+    "w29-thu-pull": {
+      "eventId": "7h7if7bn4uvpmqbghr5r322iok",
+      "date": "2027-04-08",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w29-fri-run": {
+      "eventId": "p80k299erunsnv173aegrsgme8",
+      "date": "2027-04-09",
+      "summary": "RUN · Easy run 30 min",
+      "colorId": "5"
+    },
+    "w29-sat-leg": {
+      "eventId": "dvqvnv3n97metvv9923do08lrg",
+      "date": "2027-04-10",
+      "summary": "LEG · Leg Strength — Knee B",
+      "colorId": "9"
+    },
+    "w30-mon-leg": {
+      "eventId": "41pcs4360q8s6jpnjlvbu9tj8s",
+      "date": "2027-04-12",
+      "summary": "LEG · Leg Strength — Knee A",
+      "colorId": "9"
+    },
+    "w30-tue-push": {
+      "eventId": "j85sqemecrhndpi03dvh6d220s",
+      "date": "2027-04-13",
+      "summary": "PUSH · Upper Body",
+      "colorId": "9"
+    },
+    "w30-wed-bike": {
+      "eventId": "jghon0c9dd479qsgjq3f3e5ofc",
+      "date": "2027-04-14",
+      "summary": "BIKE · Bike 30 min",
+      "colorId": "5"
+    },
+    "w30-wed-mob": {
+      "eventId": "35ivoom2997086r0qgandnsuq4",
+      "date": "2027-04-14",
+      "summary": "MOB · Mobility + Core A",
+      "colorId": "1"
+    },
+    "w30-thu-pull": {
+      "eventId": "prrcoav6tnmcr88buk1qtf9l90",
+      "date": "2027-04-15",
+      "summary": "PULL · Upper Body",
+      "colorId": "9"
+    },
+    "w30-fri-run": {
+      "eventId": "eu8fgim71fun4hdfrcldb826dc",
+      "date": "2027-04-16",
+      "summary": "RUN · Easy run 20 min",
+      "colorId": "5"
+    },
+    "w30-sat-bike": {
+      "eventId": "fg68uiaj24h020jja3r7pkmg4g",
+      "date": "2027-04-17",
+      "summary": "BIKE · Bike 45 min",
+      "colorId": "5"
     }
   }
 }

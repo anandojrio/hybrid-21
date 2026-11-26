@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        inverse: 'bg-charcoal text-ink-inverse hover:bg-charcoal/90',
-        mint: 'bg-mint text-type-mob-fg hover:bg-mint/90',
+        inverse: 'bg-navy text-ink-inverse hover:bg-navy/90',
+        amber: 'bg-amber text-black hover:bg-amber/90',
         outline: 'border-separator bg-surface text-ink hover:bg-surface-2',
         secondary: 'bg-surface-2 text-ink hover:bg-separator/60',
         ghost: 'text-ink hover:bg-surface-2',
         destructive: 'bg-danger/10 text-danger hover:bg-danger/15',
-        link: 'text-ocean underline-offset-4 hover:underline',
+        link: 'text-navy underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-12 gap-2 px-5 text-base',

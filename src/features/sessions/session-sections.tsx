@@ -46,11 +46,7 @@ export function SectionItems({ section }: { section: ContentSection }) {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="text-theme-ink px-1 text-[13px] font-bold tracking-wide uppercase">
-      {children}
-    </h2>
-  )
+  return <h2 className="font-label text-theme-ink px-1 text-[15px] font-semibold">{children}</h2>
 }
 
 /** Numbered cards with prescription chips; each opens the exercise in the Library. */

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { parseDecimal, parseDuration, parsePace } from './calculations'
-import { SKIP_REASONS, TALK_TEST_VALUES, type RunResult } from './types'
+import { SKIP_REASONS, TALK_TEST_VALUES, type BikeResult, type RunResult } from './types'
 
 // ---------------------------------------------------------------------------
 // Field helpers. Form inputs arrive as strings; blank optional fields become undefined.
@@ -169,6 +169,66 @@ export function toRunResult(form: RunFormOutput): RunResult {
 }
 
 // ---------------------------------------------------------------------------
+// Bike log form (Garmin indoor bike: only the time is required)
+// ---------------------------------------------------------------------------
+
+export const bikeFormSchema = z
+  .object({
+    duration: durationField('Time', true, SIX_HOURS).pipe(z.number().positive('Time is required.')),
+    avgHr: optionalNumber('Avg HR', { min: 40, max: 230, integer: true }),
+    maxHr: optionalNumber('Max HR', { min: 40, max: 240, integer: true }),
+    zone1: durationField('Zone 1', false, SIX_HOURS),
+    zone2: durationField('Zone 2', false, SIX_HOURS),
+    zone3: durationField('Zone 3', false, SIX_HOURS),
+    zone4: durationField('Zone 4', false, SIX_HOURS),
+    zone5: durationField('Zone 5', false, SIX_HOURS),
+    aerobicTe: optionalNumber('Aerobic Training Effect', { min: 0, max: 5, decimals: 1 }),
+    anaerobicTe: optionalNumber('Anaerobic Training Effect', { min: 0, max: 5, decimals: 1 }),
+    distanceKm: optionalNumber('Distance', { min: 0.1, max: 300, decimals: 2 }),
+    avgCadenceRpm: optionalNumber('Avg Cadence', { min: 20, max: 200, integer: true }),
+    avgPowerW: optionalNumber('Avg Power', { min: 0, max: 2000, integer: true }),
+    rpe: scale(1, 10),
+    kneePainDuring: scale(0, 10),
+    kneePainAfter: scale(0, 10),
+    note: z.string().trim().max(2000).optional(),
+    modified: z.boolean().default(false),
+  })
+  .superRefine((v, ctx) => {
+    if (v.avgHr !== undefined && v.maxHr !== undefined && v.maxHr < v.avgHr) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['maxHr'],
+        message: 'Max HR cannot be lower than Avg HR.',
+      })
+    }
+  })
+
+export type BikeFormInput = z.input<typeof bikeFormSchema>
+export type BikeFormOutput = z.output<typeof bikeFormSchema>
+
+export function toBikeResult(form: BikeFormOutput): BikeResult {
+  const zones = [form.zone1, form.zone2, form.zone3, form.zone4, form.zone5] as const
+  const result: BikeResult = { durationSec: form.duration }
+  if (zones.some((z) => z !== undefined)) result.hrZonesSec = [...zones]
+  const optional = {
+    avgHr: form.avgHr,
+    maxHr: form.maxHr,
+    aerobicTe: form.aerobicTe,
+    anaerobicTe: form.anaerobicTe,
+    distanceKm: form.distanceKm,
+    avgCadenceRpm: form.avgCadenceRpm,
+    avgPowerW: form.avgPowerW,
+    rpe: form.rpe,
+    kneePainDuring: form.kneePainDuring,
+    kneePainAfter: form.kneePainAfter,
+  }
+  for (const [key, value] of Object.entries(optional)) {
+    if (value !== undefined) Object.assign(result, { [key]: value })
+  }
+  return result
+}
+
+// ---------------------------------------------------------------------------
 // Morning check-in
 // ---------------------------------------------------------------------------
 
@@ -181,6 +241,15 @@ export const morningCheckInSchema = z
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: 'Fill in at least one check-in value.',
   })
+
+// ---------------------------------------------------------------------------
+// Gym locker
+// ---------------------------------------------------------------------------
+
+export const lockerNumberSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{1,4}$/, 'Use up to 4 digits.')
 
 // ---------------------------------------------------------------------------
 // Skip and mobility
@@ -280,6 +349,35 @@ export const runResultSchema = z.object({
   kneePainAfter: z.number().int().min(0).max(10).optional(),
 })
 
+const zonesSchema = z
+  .tuple([
+    z.number().int().min(0).optional(),
+    z.number().int().min(0).optional(),
+    z.number().int().min(0).optional(),
+    z.number().int().min(0).optional(),
+    z.number().int().min(0).optional(),
+  ])
+  .optional()
+
+export const bikeResultSchema = z.object({
+  durationSec: z
+    .number()
+    .int()
+    .positive()
+    .max(24 * 3600),
+  avgHr: z.number().int().min(30).max(240).optional(),
+  maxHr: z.number().int().min(30).max(250).optional(),
+  hrZonesSec: zonesSchema,
+  aerobicTe: optNum(0, 5),
+  anaerobicTe: optNum(0, 5),
+  distanceKm: optNum(0, 500),
+  avgCadenceRpm: optNum(0, 250),
+  avgPowerW: optNum(0, 2000),
+  rpe: z.number().int().min(1).max(10).optional(),
+  kneePainDuring: z.number().int().min(0).max(10).optional(),
+  kneePainAfter: z.number().int().min(0).max(10).optional(),
+})
+
 const logBase = {
   id: z.string().min(1),
   sessionId: z.string().min(1),
@@ -313,6 +411,12 @@ export const sessionLogSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...logBase,
+    kind: z.literal('bike'),
+    status: z.enum(['completed', 'modified']),
+    result: bikeResultSchema,
+  }),
+  z.object({
+    ...logBase,
     kind: z.literal('mobility'),
     status: z.enum(['completed', 'modified']),
     coreSession: z.enum(['A', 'B']),
@@ -320,6 +424,12 @@ export const sessionLogSchema = z.discriminatedUnion('kind', [
     durationMin: z.number().int().min(1).max(600).optional(),
   }),
 ])
+
+export const gymLockerRecordSchema = z.object({
+  date: isoDate,
+  number: lockerNumberSchema,
+  updatedAt: isoDateTime,
+})
 
 export const morningCheckInRecordSchema = z.object({
   id: z.string().min(1),

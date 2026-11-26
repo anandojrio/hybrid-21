@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { getSession } from '../data/training-plan'
-import { morningCheckInRecordSchema, sessionLogSchema } from '../domain/schemas'
-import type { MorningCheckIn, SessionLog } from '../domain/types'
+import {
+  gymLockerRecordSchema,
+  morningCheckInRecordSchema,
+  sessionLogSchema,
+} from '../domain/schemas'
+import type { GymLocker, MorningCheckIn, SessionLog } from '../domain/types'
 import { toIsoDate } from '../lib/dates'
 import type { HybridDatabase } from './database'
 
@@ -14,14 +18,17 @@ export const backupSchema = z.object({
   exportedAt: z.string(),
   sessionLogs: z.array(sessionLogSchema),
   checkIns: z.array(morningCheckInRecordSchema),
+  /** Added 2026-11-26; older version-1 files simply have none. */
+  lockers: z.array(gymLockerRecordSchema).default([]),
 })
 
 export type Backup = z.infer<typeof backupSchema>
 
 export async function createBackup(db: HybridDatabase, now: Date = new Date()): Promise<Backup> {
-  const [sessionLogs, checkIns] = await Promise.all([
+  const [sessionLogs, checkIns, lockers] = await Promise.all([
     db.sessionLogs.orderBy('date').toArray(),
     db.checkIns.orderBy('date').toArray(),
+    db.lockers.orderBy('date').toArray(),
   ])
   return {
     format: BACKUP_FORMAT,
@@ -29,6 +36,7 @@ export async function createBackup(db: HybridDatabase, now: Date = new Date()): 
     exportedAt: now.toISOString(),
     sessionLogs,
     checkIns,
+    lockers,
   }
 }
 
@@ -134,12 +142,28 @@ export interface RestoreResult {
  */
 export async function restoreBackup(db: HybridDatabase, backup: Backup): Promise<RestoreResult> {
   const result: RestoreResult = { added: 0, updated: 0, unchanged: 0 }
-  await db.transaction('rw', db.sessionLogs, db.checkIns, async () => {
+  await db.transaction('rw', db.sessionLogs, db.checkIns, db.lockers, async () => {
     for (const incoming of backup.sessionLogs) {
       await mergeRecord<SessionLog>(db.sessionLogs, incoming as SessionLog, result)
     }
     for (const incoming of backup.checkIns) {
       await mergeRecord<MorningCheckIn>(db.checkIns, incoming as MorningCheckIn, result)
+    }
+    // Lockers are keyed by date; the newer `updatedAt` wins, like logs.
+    for (const incoming of backup.lockers as GymLocker[]) {
+      const current = await db.lockers.get(incoming.date)
+      if (!current) {
+        await db.lockers.put(incoming)
+        result.added += 1
+      } else if (
+        stableStringify(current) === stableStringify(incoming) ||
+        current.updatedAt > incoming.updatedAt
+      ) {
+        result.unchanged += 1
+      } else {
+        await db.lockers.put(incoming)
+        result.updated += 1
+      }
     }
   })
   return result

@@ -92,7 +92,9 @@ describe('running stats', () => {
     expect(averageRpe(entries)).toEqual({ value: 3.5, count: 2 })
     expect(averageRpe([])).toBeNull()
     expect(plannedRunUnits(2)).toBe(3)
-    expect(plannedRunUnits(12)).toBe(3)
+    expect(plannedRunUnits(9)).toBe(3)
+    // ACL plan: one walk–jog test a week from the rolling blocks.
+    expect(plannedRunUnits(19)).toBe(1)
   })
 
   it('orders knee pain by date: during, after, then next morning', () => {

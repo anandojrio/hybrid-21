@@ -8,16 +8,19 @@ import {
   type ReactNode,
 } from 'react'
 import type { MorningCheckInInput, Repositories, SessionLogInput } from '@/db'
-import type { MorningCheckIn, SessionLog } from '@/domain/types'
+import type { GymLocker, IsoDate, MorningCheckIn, SessionLog } from '@/domain/types'
 
 interface LogsContextValue {
   logs: SessionLog[]
   checkIns: MorningCheckIn[]
+  lockers: GymLocker[]
   loaded: boolean
   saveLog: (input: SessionLogInput) => Promise<SessionLog>
   deleteLog: (id: string) => Promise<void>
   saveCheckIn: (input: MorningCheckInInput) => Promise<MorningCheckIn>
   deleteCheckIn: (id: string) => Promise<void>
+  saveLocker: (date: IsoDate, number: string) => Promise<GymLocker>
+  clearLocker: (date: IsoDate) => Promise<void>
   /** Reloads from storage, e.g. after a restore. */
   reload: () => Promise<void>
 }
@@ -37,26 +40,34 @@ export function LogsProvider({
 }) {
   const [logs, setLogs] = useState<SessionLog[]>([])
   const [checkIns, setCheckIns] = useState<MorningCheckIn[]>([])
+  const [lockers, setLockers] = useState<GymLocker[]>([])
   const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(
-    () => Promise.all([repositories.sessionLogs.list(), repositories.checkIns.list()]),
+    () =>
+      Promise.all([
+        repositories.sessionLogs.list(),
+        repositories.checkIns.list(),
+        repositories.lockers.list(),
+      ]),
     [repositories],
   )
 
   const reload = useCallback(async () => {
-    const [nextLogs, nextCheckIns] = await load()
+    const [nextLogs, nextCheckIns, nextLockers] = await load()
     setLogs(nextLogs)
     setCheckIns(nextCheckIns)
+    setLockers(nextLockers)
     setLoaded(true)
   }, [load])
 
   useEffect(() => {
     let cancelled = false
-    load().then(([nextLogs, nextCheckIns]) => {
+    load().then(([nextLogs, nextCheckIns, nextLockers]) => {
       if (cancelled) return
       setLogs(nextLogs)
       setCheckIns(nextCheckIns)
+      setLockers(nextLockers)
       setLoaded(true)
     })
     return () => {
@@ -68,6 +79,7 @@ export function LogsProvider({
     () => ({
       logs,
       checkIns,
+      lockers,
       loaded,
       reload,
       saveLog: async (input) => {
@@ -88,8 +100,17 @@ export function LogsProvider({
         await repositories.checkIns.delete(id)
         setCheckIns((current) => current.filter((c) => c.id !== id))
       },
+      saveLocker: async (date, number) => {
+        const saved = await repositories.lockers.save(date, number)
+        setLockers((current) => [...current.filter((l) => l.date !== date), saved])
+        return saved
+      },
+      clearLocker: async (date) => {
+        await repositories.lockers.clear(date)
+        setLockers((current) => current.filter((l) => l.date !== date))
+      },
     }),
-    [logs, checkIns, loaded, reload, repositories],
+    [logs, checkIns, lockers, loaded, reload, repositories],
   )
 
   return <LogsContext.Provider value={value}>{children}</LogsContext.Provider>

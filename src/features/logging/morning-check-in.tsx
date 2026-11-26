@@ -19,7 +19,7 @@ interface CheckInPopoverProps {
   session: PlannedSession
   checkIn?: MorningCheckIn
   triggerLabel: string
-  triggerVariant?: 'default' | 'outline' | 'mint'
+  triggerVariant?: 'default' | 'outline' | 'amber'
 }
 
 /** Next-morning check-in for a run: knee pain, soreness and energy. Editable later. */
@@ -27,7 +27,7 @@ export function CheckInPopover({
   session,
   checkIn,
   triggerLabel,
-  triggerVariant = 'mint',
+  triggerVariant = 'amber',
 }: CheckInPopoverProps) {
   const { saveCheckIn } = useLogs()
   const [open, setOpen] = useState(false)
@@ -109,16 +109,18 @@ export function CheckInPopover({
   )
 }
 
-const RUN_TYPES = new Set(['run', 'long', 'race'])
+const CHECK_IN_TYPES = new Set(['run', 'long', 'race', 'bike'])
 
-/** Today prompt for yesterday's logged run that has no check-in yet. */
+/** Today prompt for yesterday's logged run or ride that has no check-in yet. */
 export function MorningCheckInPrompt({ today }: { today: IsoDate }) {
   const { logs, checkIns } = useLogs()
   const yesterday = addDays(today, -1)
   const pending = getSessionsForDate(yesterday).filter((s) => {
-    if (!RUN_TYPES.has(s.type)) return false
+    if (!CHECK_IN_TYPES.has(s.type)) return false
     const log = logs.find((l) => l.sessionId === s.id)
-    return log?.kind === 'run' && !checkIns.some((c) => c.sessionId === s.id)
+    return (
+      (log?.kind === 'run' || log?.kind === 'bike') && !checkIns.some((c) => c.sessionId === s.id)
+    )
   })
   if (pending.length === 0) return null
   return (
@@ -127,11 +129,13 @@ export function MorningCheckInPrompt({ today }: { today: IsoDate }) {
         <section
           key={session.id}
           aria-label="Morning check-in"
-          className="bg-charcoal text-ink-inverse flex flex-col gap-3 rounded-(--radius-group) p-4"
+          className="bg-navy text-ink-inverse flex flex-col gap-3 rounded-(--radius-group) p-4"
         >
           <div className="flex items-center gap-2">
-            <Sunrise aria-hidden className="text-mint size-5" />
-            <h2 className="text-base font-semibold">Morning check-in for yesterday&apos;s run</h2>
+            <Sunrise aria-hidden className="text-amber size-5" />
+            <h2 className="text-base font-semibold">
+              Morning check-in for yesterday&apos;s {session.type === 'bike' ? 'ride' : 'run'}
+            </h2>
           </div>
           <p className="text-sm opacity-85">
             {session.title} · {formatIsoDate(session.date, 'EEE, MMM d')}. How do the knee, legs and
@@ -180,7 +184,7 @@ export function CheckInSection({ session }: { session: PlannedSession }) {
           />
         </>
       ) : (
-        <ListRow title="Not filled in yet" subtitle="Best done the morning after the run." />
+        <ListRow title="Not filled in yet" subtitle="Best done the next morning." />
       )}
     </ListGroup>
   )

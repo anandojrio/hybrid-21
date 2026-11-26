@@ -3,6 +3,7 @@ import type { PlannedSession, SessionLog } from '@/domain/types'
 export const HISTORY_FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running' },
+  { id: 'bike', label: 'Bike' },
   { id: 'gym', label: 'Gym' },
   { id: 'ice', label: 'Ice' },
   { id: 'football', label: 'Football' },
@@ -27,6 +28,8 @@ export function matchesFilter(
       return true
     case 'running':
       return session.type === 'run' || session.type === 'long' || session.type === 'race'
+    case 'bike':
+      return session.type === 'bike'
     case 'gym':
       return (
         session.type === 'leg' ||

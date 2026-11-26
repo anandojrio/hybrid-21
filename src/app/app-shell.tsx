@@ -76,10 +76,10 @@ function Shell() {
             initial={reduceMotion ? false : 'enter'}
             animate="center"
             exit={reduceMotion ? undefined : 'exit'}
-            className="flex flex-1 flex-col gap-6 px-4 pt-[max(12px,env(safe-area-inset-top))]"
+            className="flex flex-1 flex-col gap-2.5 px-3 pt-[max(12px,env(safe-area-inset-top))]"
             style={{
               paddingBottom: activeTab
-                ? 'calc(var(--nav-height) + 56px + env(safe-area-inset-bottom))'
+                ? 'calc(var(--nav-height) + 32px + env(safe-area-inset-bottom))'
                 : 'calc(24px + env(safe-area-inset-bottom))',
             }}
           >
@@ -88,14 +88,10 @@ function Shell() {
         </AnimatePresence>
 
         {activeTab ? (
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-(--app-max-width) px-4 pt-10 pb-[max(12px,env(safe-area-inset-bottom))]">
-            {/* Content fades into the page above the floating bar instead of being cut off. */}
-            <div
-              aria-hidden
-              className="from-page via-page/85 absolute inset-0 bg-gradient-to-t from-45% to-transparent"
-            />
+          // Blend A: the glass bar floats 14px from the edges over the content.
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-(--app-max-width) px-3.5 pb-[max(14px,env(safe-area-inset-bottom))]">
             <BottomNav
-              className="pointer-events-auto drop-shadow-[0_6px_16px_rgba(39,43,58,0.28)]"
+              className="pointer-events-auto"
               items={NAV_ITEMS}
               activeKey={activeTab}
               onSelect={(_, href) => navigate(href)}

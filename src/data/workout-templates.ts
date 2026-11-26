@@ -850,6 +850,195 @@ const FULL_COMMON = {
 } as const
 
 // ---------------------------------------------------------------------------
+// LEG-K: knee-friendly leg strength after the partial ACL tear (from 2026-11-26)
+// ---------------------------------------------------------------------------
+
+const LEG_K_WARM_UP: WarmUpItem[] = [
+  { id: 'legk-wu-1', exerciseId: 'easy-cycling', label: 'Bike, easy', dose: '8 min' },
+  {
+    id: 'legk-wu-2',
+    exerciseId: 'knee-to-wall-ankle-rocks',
+    label: 'Knee-to-wall ankle rocks',
+    dose: '8/side',
+  },
+  {
+    id: 'legk-wu-3',
+    exerciseId: 'adductor-rock-backs',
+    label: 'Adductor rock-backs',
+    dose: '8/side',
+  },
+  {
+    id: 'legk-wu-4',
+    exerciseId: 'bodyweight-box-squat',
+    label: 'Bodyweight box squat',
+    dose: '8',
+  },
+]
+
+const LEG_K_A_REST: PrescribedExercise[] = [
+  {
+    exerciseId: 'leg-press',
+    order: 2,
+    prescription: '3 × 10–12 at RIR 2–3',
+    sets: r(3),
+    reps: r(10, 12),
+    rir: r(2, 3),
+    rest: '2–3 min',
+    restSeconds: r(120, 180),
+    focus: 'Depth within pain-free flexion',
+  },
+  {
+    exerciseId: 'seated-leg-curl',
+    order: 3,
+    prescription: '3 × 8–12 at RIR 2',
+    sets: r(3),
+    reps: r(8, 12),
+    rir: r(2),
+    rest: '75–120 s',
+    restSeconds: r(75, 120),
+    focus: 'Hamstrings pull the tibia back, like the ACL',
+  },
+  {
+    exerciseId: 'seated-calf-raise',
+    order: 4,
+    prescription: '3 × 8–12',
+    sets: r(3),
+    reps: r(8, 12),
+    rest: '75–120 s',
+    restSeconds: r(75, 120),
+    focus: 'Soleus/plantar-flexor capacity',
+  },
+  {
+    exerciseId: 'adductor-machine',
+    order: 5,
+    prescription: '2 × 10–15',
+    sets: r(2),
+    reps: r(10, 15),
+    rest: '60–90 s',
+    restSeconds: r(60, 90),
+    focus: 'Direct adductor dose',
+  },
+  {
+    exerciseId: 'side-plank',
+    order: 6,
+    prescription: '2 × 25–40 s/side',
+    sets: r(2),
+    holdSeconds: r(25, 40),
+    perSide: true,
+    rest: '60 s',
+    restSeconds: r(60),
+    focus: 'Trunk control',
+  },
+]
+
+const LEG_K_A_GOBLET: PrescribedExercise = {
+  exerciseId: 'goblet-box-squat',
+  order: 1,
+  prescription: '3 × 8–10 at RIR 3',
+  sets: r(3),
+  reps: r(8, 10),
+  rir: r(3),
+  rest: '2–3 min',
+  restSeconds: r(120, 180),
+  focus: 'Closed-chain squat; depth only within pain-free flexion',
+}
+
+const LEG_K_A_BOX_SQUAT: PrescribedExercise = {
+  exerciseId: 'box-squat',
+  order: 1,
+  prescription: '3 × 5–8 at RIR 3, 3 s lowering',
+  sets: r(3),
+  reps: r(5, 8),
+  rir: r(3),
+  rest: '2.5–3 min',
+  restSeconds: r(150, 180),
+  focus: 'Start near 60 kg; depth only within pain-free flexion',
+}
+
+const LEG_K_B_EXERCISES: PrescribedExercise[] = [
+  {
+    exerciseId: 'romanian-deadlift',
+    order: 1,
+    prescription: '3 × 6–8 at RIR 2–3',
+    sets: r(3),
+    reps: r(6, 8),
+    rir: r(2, 3),
+    rest: '2–3 min',
+    restSeconds: r(120, 180),
+    focus: 'Start near 40–45 kg',
+  },
+  {
+    exerciseId: 'step-up',
+    order: 2,
+    prescription: '2 × 8/leg',
+    sets: r(2),
+    reps: r(8),
+    perSide: true,
+    rest: '90–120 s',
+    restSeconds: r(90, 120),
+    focus: 'Low box; knee tracks over the toes',
+  },
+  {
+    exerciseId: 'leg-extension-90-45',
+    order: 3,
+    prescription: '2 × 12–15 (optional)',
+    sets: r(2),
+    reps: r(12, 15),
+    rest: '60–90 s',
+    restSeconds: r(60, 90),
+    focus: 'Stop at 45°: ACL strain is highest in the last 0–40°',
+    optional: true,
+  },
+  {
+    exerciseId: 'hip-thrust',
+    order: 4,
+    prescription: '3 × 8–12 at RIR 2',
+    sets: r(3),
+    reps: r(8, 12),
+    rir: r(2),
+    rest: '90–120 s',
+    restSeconds: r(90, 120),
+    focus: 'Glutes resist knee valgus',
+  },
+  {
+    exerciseId: 'seated-leg-curl',
+    order: 5,
+    prescription: '2 × 10–12',
+    sets: r(2),
+    reps: r(10, 12),
+    rest: '75–120 s',
+    restSeconds: r(75, 120),
+    focus: 'Hamstrings pull the tibia back, like the ACL',
+  },
+  {
+    exerciseId: 'hip-abduction-machine',
+    order: 6,
+    prescription: '2 × 12–15',
+    sets: r(2),
+    reps: r(12, 15),
+    rest: '60–90 s',
+    restSeconds: r(60, 90),
+    focus: 'Hip abductors resist knee valgus',
+  },
+]
+
+const LEG_K_COMMON = {
+  kind: 'gym',
+  type: 'leg',
+  warmUpTitle: 'Warm-up',
+  warmUp: LEG_K_WARM_UP,
+  cooldown: [],
+  variants: [],
+  coachingNote:
+    'Effort and symptoms beat the plan. Stop if knee pain goes above 2/10. Warm-up sets are never logged.',
+} as const
+
+const LEG_K_A_NOTES = [
+  'Squat and leg press only to the depth that stays pain-free.',
+  'Closed-chain squat and press: the hamstrings co-contract, so the ACL is loaded less.',
+]
+
+// ---------------------------------------------------------------------------
 // Templates
 // ---------------------------------------------------------------------------
 
@@ -968,6 +1157,39 @@ export const WORKOUT_TEMPLATES = [
       'Chest-supported row: incline dumbbell row, seated cable row',
       'Preacher curl ↔ incline dumbbell curl',
     ],
+  },
+  {
+    ...LEG_K_COMMON,
+    id: 'leg-k-a-goblet',
+    title: 'Leg Strength — Knee A',
+    goal: 'Knee-friendly leg strength: goblet box squat, leg press, hamstrings, calves, adductors.',
+    exercises: [LEG_K_A_GOBLET, ...LEG_K_A_REST],
+    techniqueNotes: [
+      'Weeks 1–2: goblet box squat. The back squat to a box returns in week 3.',
+      ...LEG_K_A_NOTES,
+    ],
+    alternatives: [],
+  },
+  {
+    ...LEG_K_COMMON,
+    id: 'leg-k-a',
+    title: 'Leg Strength — Knee A',
+    goal: 'Knee-friendly leg strength: box squat, leg press, hamstrings, calves, adductors.',
+    exercises: [LEG_K_A_BOX_SQUAT, ...LEG_K_A_REST],
+    techniqueNotes: ['Back squat to a box or parallel, 3 s lowering.', ...LEG_K_A_NOTES],
+    alternatives: [],
+  },
+  {
+    ...LEG_K_COMMON,
+    id: 'leg-k-b',
+    title: 'Leg Strength — Knee B',
+    goal: 'Hinge, single-leg and hip work: RDL, step-up, hip thrust, hamstrings, abductors.',
+    exercises: LEG_K_B_EXERCISES,
+    techniqueNotes: [
+      'Leg extension stays between 90° and 45° of knee bend.',
+      'Glutes and hip abductors resist the knee caving in.',
+    ],
+    alternatives: ['Step-up → reverse lunge only after 2–3 symptom-free weeks (never automatic).'],
   },
   { ...MOB_COMMON, id: 'mob-a', title: 'Mobility + Core A', exercises: CORE_A, techniqueNotes: [] },
   {

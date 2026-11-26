@@ -3,22 +3,26 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useOpenSession } from '@/app/session-transition'
 import { ListGroup, ListRow } from '@/components/list-group'
-import { HeroChip, ScreenHeader } from '@/components/screen-header'
+import { ScreenHeader } from '@/components/screen-header'
 import { SessionTypeBadge } from '@/components/session-type-badge'
 import {
   getPlanWeek,
   getSessionsForDate,
   getVisibleSessionsForDate,
+  PLAN_END,
   PLAN_START,
-  RACE_DATE,
 } from '@/data/training-plan'
 import type { PlannedSession } from '@/domain/types'
 import { useBackupStatus } from '@/hooks/use-backup-status'
 import { useToday } from '@/hooks/use-today'
-import { addDays, compareIsoDates, daysBetween, formatIsoDate } from '@/lib/dates'
+import { addDays, compareIsoDates, formatIsoDate, startOfIsoWeek } from '@/lib/dates'
 import { LogForm } from '@/features/logging/log-form'
 import { MorningCheckInPrompt } from '@/features/logging/morning-check-in'
-import { DayCards } from '@/features/sessions/session-card'
+import { ChoiceCard } from '@/features/sessions/session-card'
+import { WeekStrip, type WeekStripDay } from '@/components/week-strip'
+import { useLogs } from '@/app/logs-store'
+import { dayStatus, listedStatus } from '@/features/sessions/use-session-state'
+import { TodaySession } from './today-session'
 import { sessionDurationLabel } from '@/features/sessions/session-content'
 
 export default function TodayScreen() {
@@ -26,32 +30,37 @@ export default function TodayScreen() {
   const navigate = useNavigate()
   const openSession = useOpenSession()
   const week = getPlanWeek(today)
-  const sessions = getSessionsForDate(today)
   const tomorrow = addDays(today, 1)
   const tomorrowSessions = getVisibleSessionsForDate(tomorrow)
   const { reminderDue } = useBackupStatus()
   const [formSession, setFormSession] = useState<PlannedSession | null>(null)
 
+  const { logs } = useLogs()
+  const visible = getVisibleSessionsForDate(today)
+  const weekStart = startOfIsoWeek(today)
+  const days: WeekStripDay[] = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(weekStart, i)
+    return {
+      date,
+      status: dayStatus(getSessionsForDate(date), logs),
+      sessions: getVisibleSessionsForDate(date).map((s) => ({
+        type: s.type,
+        status: listedStatus(s, logs),
+      })),
+    }
+  })
+
   const beforePlan = compareIsoDates(today, PLAN_START) < 0
-  const afterPlan = compareIsoDates(today, RACE_DATE) > 0
-  const daysToRace = daysBetween(today, RACE_DATE)
+  const afterPlan = compareIsoDates(today, PLAN_END) > 0
 
   return (
     <>
       <ScreenHeader
-        title="Today"
+        title={visible[0]?.title ?? 'Rest day'}
         brand
-        subtitle={`${formatIsoDate(today, 'EEEE, MMMM d')}${week ? ` · Week ${week.week}` : ''}`}
-      >
-        {week ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-cool-white/85 min-w-0 flex-1 text-[15px]">
-              <span className="text-cool-white font-semibold">Focus:</span> {week.focus}
-            </p>
-            {daysToRace > 0 ? <HeroChip>{daysToRace} days to race</HeroChip> : null}
-          </div>
-        ) : null}
-      </ScreenHeader>
+        srPrefix="Today"
+        subtitle={`${formatIsoDate(today, 'EEEE d MMM')}${week ? ` · ${week.focus}` : ''}`}
+      />
 
       <MorningCheckInPrompt today={today} />
 
@@ -72,14 +81,45 @@ export default function TodayScreen() {
         </ListGroup>
       ) : afterPlan ? (
         <ListGroup>
-          <ListRow title="The plan is complete" subtitle="Race day was Saturday, December 12." />
-        </ListGroup>
-      ) : sessions.length === 0 ? (
-        <ListGroup>
-          <ListRow title="Rest day" subtitle="No planned sessions today." />
+          <ListRow
+            title="The plan is complete"
+            subtitle={`The last block ended ${formatIsoDate(PLAN_END, 'EEEE, MMMM d')}.`}
+          />
         </ListGroup>
       ) : (
-        <DayCards sessions={sessions} today={today} onLog={setFormSession} />
+        <>
+          <WeekStrip
+            title={week ? `Week ${week.week}` : 'This week'}
+            compact
+            days={days}
+            selectedDate=""
+            today={today}
+            onSelectDate={(date) => navigate(`/plan?day=${date}`)}
+          />
+          {visible.length === 0 ? (
+            <ListGroup>
+              <ListRow title="Rest day" subtitle="No planned sessions today." />
+            </ListGroup>
+          ) : (
+            visible.map((session) =>
+              session.choiceGroupId ? (
+                <ChoiceCard
+                  key={session.id}
+                  choiceGroupId={session.choiceGroupId}
+                  today={today}
+                  onLog={setFormSession}
+                />
+              ) : (
+                <TodaySession
+                  key={session.id}
+                  session={session}
+                  today={today}
+                  onLog={setFormSession}
+                />
+              ),
+            )
+          )}
+        </>
       )}
 
       {tomorrowSessions.length ? (

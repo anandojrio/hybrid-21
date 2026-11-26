@@ -61,12 +61,38 @@ export const INTENSITY_GUIDE: readonly IntensityGuide[] = [
 export const INTENSITY_NOTICE =
   'These are provisional training targets, not laboratory-confirmed physiological zones. Duration is the primary target; heart rate, RPE and the talk test override pace when they disagree.'
 
+/** Partial ACL tear (2026-11-26): replaces the old knee-pain rule everywhere. */
+export const KNEE_RULES: readonly string[] = [
+  'Reduce or stop and contact the doctor if knee pain goes above 2/10, the knee swells by next morning, gives way, locks, or loses full extension.',
+  'No sports with cutting or pivoting (football, hockey games) until the surgeon decides. Ice only as the planned test skates and the championship, with the brace.',
+  'Bike, gym and run tests: effort and symptoms beat the plan; the plan never adapts automatically.',
+]
+
+/** Shown on every RUN (walk–jog) session of the ACL plan. */
+export const RUN_TEST_CRITERIA: readonly string[] = [
+  'No swelling',
+  'Full extension',
+  'Normal walking',
+  'Flexion that does not limit you',
+  'At least 3 weeks of LEG-K without reaction',
+  '10 single-leg box squats on the injured leg without the knee caving in and without pain',
+]
+
+export const BIKE_COACHING_RULES: readonly string[] = [
+  'Stay seated; cadence 80–90.',
+  'Saddle high enough that the knee stays slightly bent at the bottom. Raise it 1–2 cm if the top of the stroke pinches.',
+  'Stop if knee pain goes above 2/10.',
+]
+
+export const KNEE_ROUTINE_NOTE =
+  'Knee routine twice a day: heel slides, wall slides and quad sets, 2 × 10 each, to tension, never to pain.'
+
 export const RUN_COACHING_RULES: readonly string[] = [
   'Easy sessions should feel controlled enough for full-sentence conversation.',
   'On hills, heat, poor sleep, or accumulated fatigue, effort/HR wins over pace.',
   'Do not speed up in the final five minutes of an easy session just to improve the average.',
   'Walking for 30–60 seconds is allowed if HR rises unexpectedly or tissue discomfort develops.',
-  'If knee pain exceeds 2/10, changes gait, is sharp, causes swelling/instability, or is worse next morning, reduce/stop and seek professional assessment when appropriate.',
+  ...KNEE_RULES,
   'Football replaces the prescribed optional midweek run; it is never added on top.',
   'The app never rewrites the plan based on logged data.',
 ]
@@ -489,111 +515,8 @@ export const RUNNING_PLAN: readonly RunPlanEntry[] = [
       hr: r(146, 158),
     },
   },
-  {
-    week: 10,
-    slot: 'thu',
-    date: '2026-11-26',
-    title: 'Easy 35 min',
-    run: {
-      prescription: '35 min easy at 130–145 bpm',
-      primaryIntensity: 'easy',
-      segments: [easy(35)],
-      hr: EASY_HR,
-    },
-  },
-  {
-    week: 10,
-    slot: 'sat',
-    date: '2026-11-28',
-    title: 'Easy 80 min',
-    run: {
-      prescription: '80 min easy at 130–145 bpm',
-      primaryIntensity: 'easy',
-      segments: [easy(80)],
-      hr: EASY_HR,
-      conditionalNote: 'Longest run before the race. Practise race-day drinking and breakfast.',
-    },
-  },
-
-  // Week 11 — Sharpen
-  {
-    week: 11,
-    slot: 'tue',
-    date: '2026-12-01',
-    title: '2 × 10 min HM effort',
-    run: {
-      prescription:
-        '12 min easy + 2 × 10 min HM effort at 158–170 bpm, 3 min easy between + 10 min easy',
-      primaryIntensity: 'hmEffort',
-      segments: intervals(12, 2, 10, 'hmEffort', 3, 10),
-      hr: r(158, 170),
-    },
-  },
-  {
-    week: 11,
-    slot: 'thu',
-    date: '2026-12-03',
-    title: 'Easy 30 min',
-    run: {
-      prescription: '30 min easy at 130–145 bpm',
-      primaryIntensity: 'easy',
-      segments: [easy(30)],
-      hr: EASY_HR,
-    },
-  },
-  {
-    week: 11,
-    slot: 'sat',
-    date: '2026-12-05',
-    title: 'Easy 65 min, last 10 at HM effort',
-    run: {
-      prescription: '55 min easy + final 10 min at HM effort (158–170 bpm)',
-      primaryIntensity: 'easy',
-      segments: [easy(55), { kind: 'continuous', intensity: 'hmEffort', minutes: r(10) }],
-      hr: EASY_HR,
-      conditionalNote:
-        'Only the last 10 minutes at race effort; stop the faster part if form fades.',
-    },
-  },
-
-  // Week 12 — Taper and race
-  {
-    week: 12,
-    slot: 'tue',
-    date: '2026-12-08',
-    title: 'Easy 30 min + strides',
-    run: {
-      prescription: '30 min easy + 4 × 15 s relaxed strides',
-      primaryIntensity: 'easy',
-      segments: [easy(30), strides(4, 4, false)],
-    },
-  },
-  {
-    week: 12,
-    slot: 'thu',
-    date: '2026-12-10',
-    title: 'Very easy 20 min',
-    offAllowed: true,
-    run: {
-      prescription: '20 min very easy or off',
-      primaryIntensity: 'recovery',
-      segments: [recovery(20)],
-    },
-  },
-  {
-    week: 12,
-    slot: 'sat',
-    date: '2026-12-12',
-    title: 'Half Marathon',
-    run: {
-      prescription: 'Half-marathon',
-      primaryIntensity: 'hmEffort',
-      segments: [],
-      distanceKm: 21.0975,
-      conditionalNote:
-        'Start slower than you think: the longest training run was 80 min. Walk briefly at aid stations if needed.',
-    },
-  },
+  // From 2026-11-26 the plan is the ACL strength + knee prehab plan (acl-plan.ts):
+  // the rest of week 10 and weeks 11–12, including the race, were removed.
 ]
 
 export function getIntensityGuide(intensity: IntensityGuide['intensity']): IntensityGuide {

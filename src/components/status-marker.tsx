@@ -1,65 +1,87 @@
-import { Circle, CircleCheck, CircleSlash, PencilLine, type LucideIcon } from 'lucide-react'
 import { cn } from 'cn'
 import type { SessionStatus } from '@/domain/types'
 import { STATUS_LABEL } from '@/lib/session-types'
 
-const STATUS_ICON: Record<SessionStatus, LucideIcon> = {
-  planned: Circle,
-  completed: CircleCheck,
-  modified: PencilLine,
-  skipped: CircleSlash,
+/**
+ * Status shapes from the design system (styles-v2, "Session types in the brand palette"):
+ * planned = empty circle, completed = filled navy circle with a check,
+ * modified = half-filled amber circle, skipped = triangle.
+ */
+export function StatusShape({ status, className }: { status: SessionStatus; className?: string }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+    className: cn('shrink-0', className),
+  }
+  switch (status) {
+    case 'planned':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      )
+    case 'completed':
+      return (
+        <svg {...common} style={{ fill: 'var(--navy)', stroke: 'var(--navy)' }}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12 3 3 5-6" stroke="#fff" fill="none" />
+        </svg>
+      )
+    case 'modified':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="var(--amber)" stroke="none" />
+        </svg>
+      )
+    case 'skipped':
+      return (
+        <svg {...common}>
+          <path d="M12 3 22 20H2z" />
+          <path d="M12 10v4M12 17v.5" />
+        </svg>
+      )
+  }
 }
 
 interface StatusMarkerProps {
   status: SessionStatus
-  /** `pill` shows icon + text; `dot` shows only the icon with a screen-reader label. */
+  /** `pill` shows shape + text; `dot` shows only the shape with a screen-reader label. */
   variant?: 'pill' | 'dot'
-  /**
-   * `hero` sits on a session-colored hero: a translucent pill in the hero's own text color,
-   * so it stays readable on every type color.
-   */
+  /** `hero` sits on a family-colored hero: the shape and text go on a white chip. */
   tone?: 'default' | 'hero'
   className?: string
 }
 
-/** Status is always icon + text (or icon + accessible label), never color alone. */
+/** Status is always a shape + text (or shape + accessible label), never color alone. */
 export function StatusMarker({
   status,
   variant = 'pill',
   tone = 'default',
   className,
 }: StatusMarkerProps) {
-  const Icon = STATUS_ICON[status]
-  const colors =
-    tone === 'hero'
-      ? {
-          backgroundColor: 'color-mix(in srgb, currentColor 16%, transparent)',
-          boxShadow: 'inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent)',
-        }
-      : { backgroundColor: `var(--status-${status})`, color: `var(--status-${status}-fg)` }
-
   if (variant === 'dot') {
     return (
-      <span
-        className={cn('inline-flex size-4 items-center justify-center rounded-full', className)}
-        style={colors}
-      >
-        <Icon aria-hidden className="size-3" strokeWidth={2.5} />
+      <span className={cn('inline-flex', className)}>
+        <StatusShape status={status} className="size-3.5" />
         <span className="sr-only">{STATUS_LABEL[status]}</span>
       </span>
     )
   }
-
   return (
     <span
       className={cn(
-        'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-semibold',
-        status === 'planned' && tone === 'default' && 'ring-separator ring-1',
+        'inline-flex items-center gap-2.5 text-sm',
+        tone === 'hero' && 'bg-surface text-ink h-8 rounded-full px-3',
         className,
       )}
-      style={colors}
     >
-      <Icon aria-hidden className="size-3.5" strokeWidth={2.5} />
+      <StatusShape status={status} className="size-5" />
       {STATUS_LABEL[status]}
     </span>
   )

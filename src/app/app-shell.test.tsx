@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { createRepositories, HybridDatabase, StorageError } from '@/db'
@@ -25,7 +25,7 @@ function renderApp(path = '/', init = workingStorage) {
 describe('app shell', () => {
   it('opens on Today with five icon-only tabs', async () => {
     renderApp()
-    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Today ·/ })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(nav.querySelectorAll('a')).toHaveLength(5)
     expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
@@ -43,7 +43,10 @@ describe('app shell', () => {
     const router = renderApp('/library')
     await userEvent.click(await screen.findByRole('link', { name: 'Settings' }))
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+    // The tab bar leaves with the outgoing screen's exit animation.
+    await waitFor(() =>
+      expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument(),
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('heading', { name: 'Library' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/library')
@@ -51,12 +54,12 @@ describe('app shell', () => {
 
   it('sends unknown paths to Today', async () => {
     renderApp('/nope')
-    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Today ·/ })).toBeInTheDocument()
   })
 
   it('shows the offline indicator only while offline', async () => {
     renderApp()
-    await screen.findByRole('heading', { name: 'Today' })
+    await screen.findByRole('heading', { name: /^Today ·/ })
     expect(screen.queryByText(/Offline/)).not.toBeInTheDocument()
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     act(() => window.dispatchEvent(new Event('offline')))
@@ -81,7 +84,7 @@ describe('storage failure', () => {
     expect(screen.getByText('Local storage is unavailable.')).toBeInTheDocument()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Today ·/ })).toBeInTheDocument()
     expect(init).toHaveBeenCalledTimes(2)
   })
 })

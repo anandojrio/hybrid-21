@@ -12,6 +12,7 @@ export interface Range {
 export const SESSION_TYPES = [
   'leg',
   'full',
+  'bike',
   'run',
   'long',
   'ice',
@@ -64,6 +65,8 @@ export type RunSegment =
       recoveryMinutes: number
     }
   | { kind: 'strides'; reps: Range; seconds: number; optional: boolean }
+  /** Return-to-run test: repeats of easy jogging and walking. */
+  | { kind: 'walk-jog'; reps: number; jogMinutes: number; walkMinutes: number }
 
 export interface RunPrescription {
   /** Exact prescription text from the plan. */
@@ -78,6 +81,25 @@ export interface RunPrescription {
   distanceKm?: number
   /** Extra conditional instruction, e.g. "final 10 min steady only if fresh". */
   conditionalNote?: string
+  /** ACL return-to-run test: shows the run-test criteria instead of a pace guide. */
+  returnToRun?: boolean
+}
+
+// ---------------------------------------------------------------------------
+// Bike (home trainer)
+// ---------------------------------------------------------------------------
+
+export interface BikeSegment {
+  label: string
+  detail?: string
+}
+
+export interface BikePrescription {
+  /** Exact prescription text from the plan. */
+  prescription: string
+  /** Planned total minutes. */
+  minutes: Range
+  segments: readonly BikeSegment[]
 }
 
 // ---------------------------------------------------------------------------
@@ -103,6 +125,7 @@ export type ExerciseCategory =
   | 'core'
   | 'warm-up'
   | 'mobility'
+  | 'knee'
   | 'stretch'
 
 export interface ExerciseDefinition {
@@ -192,6 +215,7 @@ export interface PlannedSession {
   /** Gym or mobility template. */
   templateId?: string
   run?: RunPrescription
+  bike?: BikePrescription
   /** Sessions sharing this ID are an either/or choice; completing one satisfies the group. */
   choiceGroupId?: string
   /** Plan explicitly allows taking the day off instead. */
@@ -268,6 +292,25 @@ export interface RunResult {
   kneePainAfter?: number
 }
 
+/** Garmin indoor-bike fields; only the time is required. */
+export interface BikeResult {
+  durationSec: number
+  avgHr?: number
+  maxHr?: number
+  hrZonesSec?: RunResult['hrZonesSec']
+  aerobicTe?: number
+  anaerobicTe?: number
+  /** Needs a speed sensor or smart trainer. */
+  distanceKm?: number
+  /** Needs a cadence sensor or smart trainer. */
+  avgCadenceRpm?: number
+  /** Needs a power meter or smart trainer. */
+  avgPowerW?: number
+  rpe?: number
+  kneePainDuring?: number
+  kneePainAfter?: number
+}
+
 interface LogBase {
   id: string
   sessionId: string
@@ -314,11 +357,25 @@ export interface MobilityLog extends LogBase {
   durationMin?: number
 }
 
-export type SessionLog = SkipLog | SimpleLog | GymLog | RunLog | MobilityLog
+export interface BikeLog extends LogBase {
+  kind: 'bike'
+  status: 'completed' | 'modified'
+  result: BikeResult
+}
+
+export type SessionLog = SkipLog | SimpleLog | GymLog | RunLog | BikeLog | MobilityLog
+
+/** Gym locker number for one day; shown on Today until the day ends. */
+export interface GymLocker {
+  date: IsoDate
+  /** Up to 4 digits, kept as typed (leading zeros matter). */
+  number: string
+  updatedAt: IsoDateTime
+}
 
 export interface MorningCheckIn {
   id: string
-  /** The run session this check-in follows. */
+  /** The run or bike session this check-in follows. */
   sessionId: string
   date: IsoDate
   kneePainNextMorning?: number

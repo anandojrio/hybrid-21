@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { getVisibleSessionsForDate, RACE_DATE } from '@/data/training-plan'
+import { getVisibleSessionsForDate } from '@/data/training-plan'
 import { addDays } from '@/lib/dates'
 import { WeekStrip, type WeekStripDay } from './week-strip'
 
@@ -9,7 +9,6 @@ const days = (start: string): WeekStripDay[] =>
     const date = addDays(start, i)
     return {
       date,
-      isRace: date === RACE_DATE,
       sessions: getVisibleSessionsForDate(date).map((s) => ({
         type: s.type,
         status: 'planned' as const,
@@ -37,21 +36,6 @@ describe('WeekStrip', () => {
       screen.getByRole('button', {
         name: 'Thursday, October 1: PUSH planned, RUN planned',
       }),
-    ).toBeInTheDocument()
-  })
-
-  it('marks race day', () => {
-    render(
-      <WeekStrip
-        title="Week 12"
-        days={days('2026-12-07')}
-        selectedDate="2026-12-07"
-        today="2026-09-29"
-        onSelectDate={() => undefined}
-      />,
-    )
-    expect(
-      screen.getByRole('button', { name: /Saturday, December 12: race day: RACE planned/ }),
     ).toBeInTheDocument()
   })
 

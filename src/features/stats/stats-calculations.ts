@@ -4,6 +4,7 @@ import { WORKOUT_TEMPLATES } from '@/data/workout-templates'
 import { aggregatePace, runDurationRange, totalVolumeLoad } from '@/domain/calculations'
 import { resolveChoiceGroup } from '@/domain/status'
 import type {
+  BikeLog,
   ExerciseResult,
   GymLog,
   IsoDate,
@@ -32,6 +33,39 @@ export function runEntries(logs: readonly SessionLog[]): RunEntry[] {
     .map((log) => ({ session: getSession(log.sessionId)!, log }))
     .filter((e) => e.session && RUN_TYPES.has(e.session.type))
     .sort((a, b) => compareIsoDates(a.log.date, b.log.date))
+}
+
+export interface BikeEntry {
+  session: PlannedSession
+  log: BikeLog
+}
+
+/** Logged rides (completed or modified) in date order. */
+export function bikeEntries(logs: readonly SessionLog[]): BikeEntry[] {
+  return logs
+    .filter((l): l is BikeLog => l.kind === 'bike' && isDone(l))
+    .map((log) => ({ session: getSession(log.sessionId)!, log }))
+    .filter((e) => e.session)
+    .sort((a, b) => compareIsoDates(a.log.date, b.log.date))
+}
+
+/** Rides and riding time per plan week. */
+export function weeklyBikeTotals(
+  logs: readonly SessionLog[],
+): { week: number; rides: number; durationSec: number }[] {
+  const entries = bikeEntries(logs)
+  return PLAN_WEEKS.map((w) => {
+    const inWeek = entries.filter((e) => e.session.week === w.week)
+    return {
+      week: w.week,
+      rides: inWeek.length,
+      durationSec: inWeek.reduce((sum, e) => sum + e.log.result.durationSec, 0),
+    }
+  })
+}
+
+export function plannedBikes(week: number): number {
+  return PLANNED_SESSIONS.filter((s) => s.week === week && s.type === 'bike').length
 }
 
 export interface WeekRunTotals {
@@ -141,7 +175,9 @@ export function longestRun(entries: readonly RunEntry[]): RunEntry | undefined {
   )
 }
 
-export function averageRpe(entries: readonly RunEntry[]): { value: number; count: number } | null {
+export function averageRpe(
+  entries: readonly (RunEntry | BikeEntry)[],
+): { value: number; count: number } | null {
   const values = entries.map((e) => e.log.result.rpe).filter((v): v is number => v !== undefined)
   if (!values.length) return null
   return { value: values.reduce((s, v) => s + v, 0) / values.length, count: values.length }
@@ -150,27 +186,42 @@ export function averageRpe(entries: readonly RunEntry[]): { value: number; count
 export interface KneePainPoint {
   date: IsoDate
   value: number
-  label: 'during run' | 'after run' | 'next morning'
+  label: 'during run' | 'after run' | 'during ride' | 'after ride' | 'next morning'
 }
 
 export function kneePainPoints(
-  entries: readonly RunEntry[],
+  entries: readonly (RunEntry | BikeEntry)[],
   checkIns: readonly MorningCheckIn[],
 ): KneePainPoint[] {
   const points: KneePainPoint[] = []
   for (const e of entries) {
     const r = e.log.result
+    const ride = e.log.kind === 'bike'
     if (r.kneePainDuring !== undefined)
-      points.push({ date: e.log.date, value: r.kneePainDuring, label: 'during run' })
+      points.push({
+        date: e.log.date,
+        value: r.kneePainDuring,
+        label: ride ? 'during ride' : 'during run',
+      })
     if (r.kneePainAfter !== undefined)
-      points.push({ date: e.log.date, value: r.kneePainAfter, label: 'after run' })
+      points.push({
+        date: e.log.date,
+        value: r.kneePainAfter,
+        label: ride ? 'after ride' : 'after run',
+      })
   }
   for (const c of checkIns) {
     if (c.kneePainNextMorning !== undefined) {
       points.push({ date: c.date, value: c.kneePainNextMorning, label: 'next morning' })
     }
   }
-  const order = { 'during run': 0, 'after run': 1, 'next morning': 2 }
+  const order = {
+    'during run': 0,
+    'during ride': 0,
+    'after run': 1,
+    'after ride': 1,
+    'next morning': 2,
+  }
   return points.sort((a, b) => compareIsoDates(a.date, b.date) || order[a.label] - order[b.label])
 }
 

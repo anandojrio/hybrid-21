@@ -103,6 +103,22 @@ const previousLeg = async (r: Repositories) => {
   })
 }
 
+describe('bike form', () => {
+  const FRI_NOV_27 = new Date(2026, 10, 27, 18, 0)
+
+  it('saves a ride with only the time and optional Garmin fields', async () => {
+    renderApp('/', FRI_NOV_27)
+    const { card, dialog } = await openForm('BIKE Bike 30 min test')
+    const d = within(dialog)
+    await userEvent.click(d.getByRole('button', { name: 'Save' }))
+    expect(await d.findByText('Time is required.')).toBeInTheDocument()
+    await userEvent.type(d.getByLabelText(/^Time,/), '3012')
+    await userEvent.type(d.getByLabelText(/^Avg HR/), '124')
+    await userEvent.click(d.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(within(card).getByText('Completed')).toBeInTheDocument())
+  })
+})
+
 describe('gym form', () => {
   it('prefills last results, shows Last time, and saves unchanged values as-is', async () => {
     renderApp('/', MON_OCT_5, previousLeg)

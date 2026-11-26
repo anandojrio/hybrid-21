@@ -1,9 +1,10 @@
-import type { MorningCheckIn, SessionLog } from '../../domain/types'
+import type { GymLocker, MorningCheckIn, SessionLog } from '../../domain/types'
 import { createBackup, restoreBackup, type Backup, type RestoreResult } from '../backup'
 import type { HybridDatabase } from '../database'
 import type {
   BackupRepository,
   CheckInRepository,
+  LockerRepository,
   MorningCheckInInput,
   PreviousExerciseResult,
   SessionLogInput,
@@ -108,6 +109,34 @@ export class DexieCheckInRepository implements CheckInRepository {
 
   async delete(id: string): Promise<void> {
     await this.db.checkIns.delete(id)
+  }
+}
+
+export class DexieLockerRepository implements LockerRepository {
+  private readonly db: HybridDatabase
+  private readonly clock: Clock
+
+  constructor(db: HybridDatabase, clock: Clock = systemClock) {
+    this.db = db
+    this.clock = clock
+  }
+
+  list(): Promise<GymLocker[]> {
+    return this.db.lockers.orderBy('date').toArray()
+  }
+
+  get(date: string): Promise<GymLocker | undefined> {
+    return this.db.lockers.get(date)
+  }
+
+  async save(date: string, number: string): Promise<GymLocker> {
+    const record: GymLocker = { date, number, updatedAt: this.clock().toISOString() }
+    await this.db.lockers.put(record)
+    return record
+  }
+
+  async clear(date: string): Promise<void> {
+    await this.db.lockers.delete(date)
   }
 }
 

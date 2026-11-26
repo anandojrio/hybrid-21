@@ -15,14 +15,14 @@ export default defineConfig({
       manifest: {
         name: 'Hybrid 21',
         short_name: 'H21',
-        description: 'Half-marathon, strength and hockey training plan.',
+        description: 'Strength and knee-prehab training plan.',
         lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#D7E8FA',
-        theme_color: '#272B3A',
+        background_color: '#FFF3D9',
+        theme_color: '#1A2D72',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -36,7 +36,7 @@ export default defineConfig({
       },
       workbox: {
         // App shell, all lazy screens and the immutable plan are precached for offline use.
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest,woff2}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },

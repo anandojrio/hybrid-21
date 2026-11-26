@@ -13,6 +13,9 @@ const TEMPLATE_LABEL: Record<string, string> = {
   'leg-intro': 'LEG · week 1',
   'leg-base': 'LEG · week 2',
   'leg-full': 'LEG · weeks 3–8',
+  'leg-k-a-goblet': 'LEG-K · A, weeks 1–2',
+  'leg-k-a': 'LEG-K · A',
+  'leg-k-b': 'LEG-K · B',
   'full-a': 'FULL · A (Mon)',
   'full-b': 'FULL · B (Wed)',
   push: 'PUSH',
@@ -65,6 +68,7 @@ export function exerciseUsage(exerciseId: string): ExerciseUsage[] {
 
 export const LIBRARY_FILTERS: { id: string; label: string; categories: ExerciseCategory[] }[] = [
   { id: 'all', label: 'All', categories: [] },
+  { id: 'knee', label: 'Knee', categories: ['knee'] },
   { id: 'legs', label: 'Legs', categories: ['lower-body', 'plyometric'] },
   { id: 'push', label: 'Chest & shoulders', categories: ['chest', 'shoulders'] },
   { id: 'back', label: 'Back', categories: ['back'] },
@@ -86,6 +90,7 @@ export const CATEGORY_LABEL: Record<ExerciseCategory, string> = {
   'warm-up': 'Warm-up',
   mobility: 'Mobility',
   stretch: 'Stretching',
+  knee: 'Knee prehab',
 }
 
 export function searchExercises(query: string, filterId: string): ExerciseDefinition[] {

@@ -20,20 +20,28 @@ interface BottomNavProps {
 const SPRING = { type: 'spring', stiffness: 520, damping: 34, mass: 0.8 } as const
 
 /**
- * Icon-only bottom navigation on a Charcoal bar. The active tab sits on a Mint tile that
- * slides to the tapped icon with a spring; the icon pops slightly as it lands. Labels stay
- * available to assistive technology through aria-label and aria-current.
+ * Blend A floating glass bar: navy at 80 % with a 16px blur (opaque under Reduce
+ * Transparency, see tokens.css). The active tab is an amber circle that slides to the tapped
+ * icon. Labels stay available to assistive technology through aria-label and aria-current.
  */
 export function BottomNav({ items, activeKey, onSelect, className }: BottomNavProps) {
   const reduceMotion = useReduceMotion()
   return (
     <nav aria-label="Main" className={cn('relative', className)}>
-      <ul className="bg-charcoal flex h-16 items-center rounded-[26px] px-2">
+      <ul
+        className="flex h-(--nav-height) items-center justify-around rounded-[30px] border text-white"
+        style={{
+          background: 'var(--glass-nav)',
+          backdropFilter: 'var(--glass-blur)',
+          WebkitBackdropFilter: 'var(--glass-blur)',
+          borderColor: 'var(--glass-border)',
+        }}
+      >
         {items.map((item) => {
           const active = item.key === activeKey
           const Icon = item.icon
           return (
-            <li key={item.key} className="flex h-full flex-1 items-center justify-center">
+            <li key={item.key} className="flex items-center justify-center">
               <a
                 href={item.href}
                 aria-label={item.label}
@@ -43,8 +51,8 @@ export function BottomNav({ items, activeKey, onSelect, className }: BottomNavPr
                   onSelect(item.key, item.href)
                 }}
                 className={cn(
-                  'focus-visible:outline-mint relative flex h-12 w-14 items-center justify-center rounded-2xl transition-colors duration-200',
-                  active ? 'text-charcoal' : 'text-ink-inverse/65 hover:text-ink-inverse',
+                  'focus-visible:outline-amber relative grid size-11 place-items-center rounded-full transition-colors duration-200',
+                  active ? 'text-black' : 'text-white',
                 )}
               >
                 {active ? (
@@ -52,7 +60,7 @@ export function BottomNav({ items, activeKey, onSelect, className }: BottomNavPr
                     aria-hidden
                     layoutId="bottom-nav-active"
                     transition={reduceMotion ? { duration: 0 } : SPRING}
-                    className="bg-mint absolute inset-0 rounded-2xl"
+                    className="bg-amber absolute inset-0 rounded-full"
                   />
                 ) : null}
                 <motion.span
@@ -62,7 +70,7 @@ export function BottomNav({ items, activeKey, onSelect, className }: BottomNavPr
                   transition={reduceMotion ? { duration: 0 } : { ...SPRING, delay: 0.05 }}
                   className="relative flex"
                 >
-                  <Icon aria-hidden className="size-6" strokeWidth={active ? 2.4 : 2} />
+                  <Icon aria-hidden className="size-5" strokeWidth={2} />
                 </motion.span>
               </a>
             </li>

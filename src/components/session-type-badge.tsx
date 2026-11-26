@@ -1,6 +1,7 @@
+import type React from 'react'
 import { cn } from 'cn'
 import type { SessionType } from '@/domain/types'
-import { SESSION_TYPE_META } from '@/lib/session-types'
+import { familyStyle, SESSION_TYPE_META } from '@/lib/session-types'
 
 interface SessionTypeBadgeProps {
   type: SessionType
@@ -8,21 +9,21 @@ interface SessionTypeBadgeProps {
   className?: string
 }
 
-/** Slug + icon on the session type color. Color is never the only signal. */
+/** Slug + icon in the session's palette family. Color is never the only signal. */
 export function SessionTypeBadge({ type, size = 'md', className }: SessionTypeBadgeProps) {
   const meta = SESSION_TYPE_META[type]
   const Icon = meta.icon
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full font-semibold tracking-wide',
+        'font-label inline-flex items-center gap-1 rounded-[8px] font-semibold tracking-wide',
         size === 'sm' ? 'h-6 px-2 text-[11px]' : 'h-7 px-2.5 text-xs',
         className,
       )}
-      style={{ backgroundColor: meta.color, color: meta.foreground }}
+      style={familyStyle(type)}
       title={meta.label}
     >
-      <Icon aria-hidden className={size === 'sm' ? 'size-3.5' : 'size-4'} strokeWidth={2.25} />
+      <Icon aria-hidden className={size === 'sm' ? 'size-3.5' : 'size-4'} strokeWidth={2} />
       {meta.slug}
     </span>
   )
@@ -30,29 +31,30 @@ export function SessionTypeBadge({ type, size = 'md', className }: SessionTypeBa
 
 interface SessionTypeIconProps {
   type: SessionType
+  /** Tile size in px; the blend A week strip uses 26. */
   size?: number
   className?: string
-  /** Adds a ring in the given color so overlapping icons stay separated. */
-  ringColor?: string
+  /** Extra inline style, e.g. a separating ring when tiles overlap. */
+  style?: React.CSSProperties
 }
 
-/** Round icon chip in the session type color, for compact places like the week strip. */
-export function SessionTypeIcon({ type, size = 24, className, ringColor }: SessionTypeIconProps) {
-  const meta = SESSION_TYPE_META[type]
-  const Icon = meta.icon
+/** Square family tile with the session icon (blend A `.t`): radius 8, icon at ~58%. */
+export function SessionTypeIcon({ type, size = 26, className, style }: SessionTypeIconProps) {
+  const Icon = SESSION_TYPE_META[type].icon
   return (
     <span
       aria-hidden
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full', className)}
+      className={cn('inline-grid shrink-0 place-items-center rounded-[8px]', className)}
       style={{
         width: size,
         height: size,
-        backgroundColor: meta.color,
-        color: meta.foreground,
-        boxShadow: ringColor ? `0 0 0 2px ${ringColor}` : undefined,
+        ...familyStyle(type),
+        // Mobility keeps its navy outline; a separating ring is added outside it.
+        boxShadow:
+          [familyStyle(type).boxShadow, style?.boxShadow].filter(Boolean).join(', ') || undefined,
       }}
     >
-      <Icon style={{ width: size * 0.58, height: size * 0.58 }} strokeWidth={2.25} />
+      <Icon style={{ width: size * 0.58, height: size * 0.58 }} strokeWidth={2} />
     </span>
   )
 }

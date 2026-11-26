@@ -30,6 +30,7 @@ function runLines(session: PlannedSession): string[] {
   const lines = [run.prescription]
   const duration = runDurationRange(run)
   if (duration) lines.push(`Target duration: ${formatMinutesRange(duration)}`)
+  if (run.returnToRun) return lines
   const guide = getIntensityGuide(run.primaryIntensity)
   const hr = run.hr ?? guide.hr
   lines.push(
@@ -37,6 +38,13 @@ function runLines(session: PlannedSession): string[] {
   )
   if (run.distanceKm) lines.push(`Distance: ${run.distanceKm.toFixed(1)} km`)
   return lines
+}
+
+function bikeLines(session: PlannedSession): string[] {
+  const bike = session.bike
+  return bike
+    ? [bike.prescription, 'Seated, cadence 80–90; stop if knee pain goes above 2/10.']
+    : []
 }
 
 function templateLines(session: PlannedSession): string[] {
@@ -51,7 +59,12 @@ function templateLines(session: PlannedSession): string[] {
 }
 
 function sessionDescription(session: PlannedSession): string[] {
-  const lines = [session.goal, ...runLines(session), ...templateLines(session)]
+  const lines = [
+    session.goal,
+    ...runLines(session),
+    ...bikeLines(session),
+    ...templateLines(session),
+  ]
   if (session.coachingNote) lines.push(session.coachingNote)
   return lines
 }

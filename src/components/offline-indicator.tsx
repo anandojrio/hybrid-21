@@ -15,7 +15,7 @@ export function OfflineIndicator() {
           exit={{ opacity: 0, y: -8 }}
           className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+8px)] z-50 flex justify-center"
         >
-          <span className="bg-charcoal text-ink-inverse inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium shadow-md">
+          <span className="bg-navy text-ink-inverse inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium shadow-md">
             <CloudOff aria-hidden className="size-4" />
             Offline · everything is saved on this device
           </span>

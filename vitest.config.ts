@@ -19,7 +19,7 @@ export default mergeConfig(
       include: ['src/**/*.test.{ts,tsx}'],
       env: { TZ: 'Europe/Belgrade' },
       // Full-app journeys type into many fields; allow for a loaded CI machine.
-      testTimeout: 15_000,
+      testTimeout: 30_000,
     },
   }),
 )

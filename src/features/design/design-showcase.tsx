@@ -2,9 +2,7 @@ import {
   BookOpen,
   CalendarDays,
   ChartNoAxesColumn,
-  Flag,
   History,
-  Medal,
   Route,
   Settings,
   Sun,
@@ -33,7 +31,6 @@ import {
   PLAN_END,
   PLAN_START,
   PLANNED_SESSIONS,
-  RACE_DATE,
   getPlanWeek,
   getSessionsForDate,
 } from '@/data/training-plan'
@@ -50,15 +47,8 @@ import {
   type PlannedSession,
   type SessionType,
 } from '@/domain/types'
-import {
-  addDays,
-  compareIsoDates,
-  daysBetween,
-  formatIsoDate,
-  startOfIsoWeek,
-  todayIso,
-} from '@/lib/dates'
-import { SESSION_TYPE_META } from '@/lib/session-types'
+import { addDays, compareIsoDates, formatIsoDate, startOfIsoWeek, todayIso } from '@/lib/dates'
+import { familyStyle, SESSION_TYPE_META } from '@/lib/session-types'
 
 const NAV_ITEMS: BottomNavItem[] = [
   { key: 'today', label: 'Today', href: '/', icon: Sun },
@@ -90,7 +80,6 @@ function weekDays(weekStart: string): WeekStripDay[] {
     const date = addDays(weekStart, i)
     return {
       date,
-      isRace: date === RACE_DATE,
       sessions: getSessionsForDate(date).map((s) => ({ type: s.type, status: 'planned' as const })),
     }
   })
@@ -150,10 +139,10 @@ export default function DesignShowcase() {
         <Section title="Palette">
           <div className="grid grid-cols-4 gap-2">
             {[
-              ['Cool White', 'var(--cool-white)', 'var(--ink)'],
-              ['Charcoal', 'var(--charcoal)', 'var(--ink-inverse)'],
-              ['Mint', 'var(--mint)', 'var(--type-mob-fg)'],
-              ['Ocean', 'var(--ocean)', '#fff'],
+              ['Amber', 'var(--amber)', 'var(--black)'],
+              ['Red', 'var(--red)', 'var(--white)'],
+              ['Navy', 'var(--navy)', 'var(--white)'],
+              ['Black', 'var(--black)', 'var(--amber)'],
             ].map(([name, bg, fg]) => (
               <div
                 key={name}
@@ -192,7 +181,7 @@ export default function DesignShowcase() {
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline">Skip workout</Button>
             <Button variant="inverse">View result</Button>
-            <Button variant="mint">Edit result</Button>
+            <Button variant="amber">Edit result</Button>
             <Button variant="destructive">Delete</Button>
           </div>
         </Section>
@@ -243,25 +232,10 @@ export default function DesignShowcase() {
         <Section title="KPI tiles">
           <div className="grid grid-cols-2 gap-3">
             <KpiTile
-              label="Race in"
-              value={daysBetween(today, RACE_DATE)}
-              unit="days"
-              tone="charcoal"
-              icon={Flag}
-            />
-            <KpiTile
-              label="Race distance"
-              value={21.0975}
-              decimals={1}
-              unit="km"
-              tone="ocean"
-              icon={Medal}
-            />
-            <KpiTile
               label="Long run this week"
               value={thisWeekLong ? (runDurationRange(thisWeekLong.run!)?.max ?? null) : null}
               unit="min"
-              tone="mint"
+              tone="amber"
               icon={Route}
             />
             <KpiTile label="Runs completed this week" value={null} />
@@ -273,7 +247,7 @@ export default function DesignShowcase() {
         </Section>
 
         <Section title="Dot-matrix chart">
-          <div className="bg-charcoal text-ink-inverse rounded-3xl p-4">
+          <div className="bg-navy text-ink-inverse rounded-3xl p-4">
             <div className="mb-3 flex items-baseline justify-between">
               <span className="text-sm font-medium">Planned long run, minutes</span>
               <span className="font-display tabular text-2xl font-semibold">
@@ -328,7 +302,7 @@ export default function DesignShowcase() {
               <ToggleGroupItem
                 key={type}
                 value={type}
-                className="data-[state=on]:bg-charcoal data-[state=on]:text-ink-inverse h-11 rounded-full px-3 text-xs font-semibold"
+                className="data-[state=on]:bg-navy data-[state=on]:text-ink-inverse h-11 rounded-full px-3 text-xs font-semibold"
               >
                 {SESSION_TYPE_META[type].slug}
               </ToggleGroupItem>
@@ -361,9 +335,7 @@ export default function DesignShowcase() {
             <DrawerTitle className="font-display text-2xl">
               {formatIsoDate(selectedDate, 'EEEE, MMMM d')}
             </DrawerTitle>
-            <DrawerDescription>
-              {selectedDate === RACE_DATE ? 'Race day' : weekTitle(startOfIsoWeek(selectedDate))}
-            </DrawerDescription>
+            <DrawerDescription>{weekTitle(startOfIsoWeek(selectedDate))}</DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-[max(24px,env(safe-area-inset-bottom))]">
             <ListGroup>
@@ -416,7 +388,7 @@ function ThemedSessionPreview({ session }: { session: PlannedSession }) {
   return (
     <div
       className="ring-separator overflow-hidden rounded-[32px] ring-1"
-      style={{ backgroundColor: meta.color, color: meta.foreground }}
+      style={familyStyle(meta.type)}
     >
       <div className="flex flex-col gap-4 px-5 pt-5 pb-7">
         <div className="flex items-center justify-between text-sm font-medium">

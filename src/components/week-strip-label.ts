@@ -6,7 +6,6 @@ import type { WeekStripDay } from './week-strip'
 export function dayAccessibleLabel(day: WeekStripDay, today: IsoDate): string {
   const parts = [formatIsoDate(day.date, 'EEEE, MMMM d')]
   if (day.date === today) parts.push('today')
-  if (day.isRace) parts.push('race day')
   if (day.sessions.length === 0) parts.push('rest day')
   else {
     parts.push(

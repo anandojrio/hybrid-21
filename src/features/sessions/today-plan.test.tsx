@@ -36,7 +36,12 @@ afterEach(() => {
 describe('Today', () => {
   it('shows date, week, today’s sessions in order and a tomorrow preview', async () => {
     renderAt('/', TUE_SEP_29)
-    expect(await screen.findByText('Tuesday, September 29 · Week 2')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Tuesday 29 Sep · Confirm knee/tissue response'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: /^Today ·\s?Easy 35 min/ }),
+    ).toBeInTheDocument()
     const cards = await screen.findAllByRole('article')
     expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual([
       'RUN Easy 35 min',
@@ -101,6 +106,39 @@ describe('Today', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'Undo skip' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Undo skip' }))
     await waitFor(() => expect(within(card).getByText('Planned')).toBeInTheDocument())
+  })
+})
+
+describe('Gym locker', () => {
+  const MON_NOV_30 = new Date(2026, 10, 30, 7, 0)
+
+  it('shows on a gym day and saves, edits and clears the number', async () => {
+    renderAt('/', MON_NOV_30)
+    const row = await screen.findByRole('button', { name: 'Gym locker, add number' })
+    await userEvent.click(row)
+    const input = await screen.findByLabelText('Locker number')
+    expect(input).toHaveAttribute('inputmode', 'numeric')
+    await userEvent.type(input, '12a34')
+    expect(input).toHaveValue('1234')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const saved = await screen.findByRole('button', { name: 'Gym locker 1234, edit' })
+
+    await userEvent.click(saved)
+    const edit = await screen.findByLabelText('Locker number')
+    await userEvent.clear(edit)
+    await userEvent.type(edit, '7')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Gym locker 7, edit' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear' }))
+    expect(
+      await screen.findByRole('button', { name: 'Gym locker, add number' }),
+    ).toBeInTheDocument()
+  })
+
+  it('is not shown on a day without gym work', async () => {
+    renderAt('/', new Date(2026, 11, 1, 7, 0))
+    expect(await screen.findByText('Bike 30 min')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Gym locker/ })).not.toBeInTheDocument()
   })
 })
 

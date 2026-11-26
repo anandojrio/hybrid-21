@@ -115,10 +115,7 @@ export function RunLogForm({ session, log, onSubmitLog, onDirtyChange }: LogForm
   return (
     <form id={LOG_FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-6">
       <section aria-labelledby="run-overview" className="flex flex-col gap-4">
-        <h3
-          id="run-overview"
-          className="text-theme-ink text-[13px] font-bold tracking-wide uppercase"
-        >
+        <h3 id="run-overview" className="font-label text-theme-ink text-[15px] font-semibold">
           Overview · required
         </h3>
         <div className="grid grid-cols-2 gap-3">
@@ -268,7 +265,7 @@ export function RunLogForm({ session, log, onSubmitLog, onDirtyChange }: LogForm
         aria-labelledby="run-feel"
         className="bg-surface flex flex-col gap-5 rounded-(--radius-group) p-4"
       >
-        <h3 id="run-feel" className="text-theme-ink text-[13px] font-bold tracking-wide uppercase">
+        <h3 id="run-feel" className="font-label text-theme-ink text-[15px] font-semibold">
           How it felt
         </h3>
         <Controller

@@ -12,7 +12,6 @@ import { sessionDurationLabel, sessionSections } from './session-content'
 import { SessionSectionsAccordion } from './session-sections'
 import { useSessionState } from './use-session-state'
 import { SESSION_TYPE_META } from '@/lib/session-types'
-import { typeTheme } from '@/lib/type-theme'
 
 interface CardProps {
   today: IsoDate
@@ -32,7 +31,7 @@ function CardShell({
   return (
     <article
       aria-label={label}
-      style={typeTheme(session.type)}
+
       className="bg-surface flex flex-col gap-4 overflow-hidden rounded-(--radius-group) p-4 pt-0"
     >
       <div aria-hidden className="-mx-4 h-1.5" style={{ backgroundColor: meta.color }} />
@@ -68,7 +67,7 @@ function CardHeader({
         className="group flex items-start justify-between gap-2 rounded-xl"
       >
         <span className="flex min-w-0 flex-col">
-          <span className="font-display text-2xl leading-tight font-bold tracking-tight">
+          <span className="font-display text-[34px] leading-[0.9] tracking-[0.01em] uppercase">
             {session.title}
           </span>
           {subtitle ? (

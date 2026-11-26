@@ -2,6 +2,7 @@ import { backupFileName, createBackup, parseBackup, restoreBackup, serializeBack
 import { HybridDatabase, openDatabase } from './database'
 import {
   DexieCheckInRepository,
+  DexieLockerRepository,
   DexieSessionLogRepository,
 } from './repositories/dexie-repositories'
 
@@ -128,5 +129,42 @@ describe('JSON backup and restore', () => {
 
   it('names files with the local date', () => {
     expect(backupFileName(new Date(2026, 9, 25, 23, 30))).toBe('hybrid21-backup-2026-10-25.json')
+  })
+})
+
+describe('gym locker storage', () => {
+  it('saves, edits and clears one number per date', async () => {
+    const db = freshDb()
+    await openDatabase(db)
+    const lockers = new DexieLockerRepository(db)
+    await lockers.save('2026-11-30', '17')
+    await lockers.save('2026-11-30', '042')
+    expect(await lockers.list()).toEqual([
+      { date: '2026-11-30', number: '042', updatedAt: expect.any(String) },
+    ])
+    await lockers.clear('2026-11-30')
+    expect(await lockers.get('2026-11-30')).toBeUndefined()
+  })
+
+  it('round-trips lockers through backup and accepts older backups without them', async () => {
+    const source = await populated()
+    await new DexieLockerRepository(source).save('2026-11-30', '108')
+    const parsed = parseBackup(serializeBackup(await createBackup(source)))
+    if (!parsed.ok) throw new Error('backup invalid')
+    expect(parsed.backup.lockers).toEqual([
+      { date: '2026-11-30', number: '108', updatedAt: expect.any(String) },
+    ])
+
+    const target = freshDb()
+    await target.open()
+    await restoreBackup(target, parsed.backup)
+    expect(await target.lockers.toArray()).toEqual(await source.lockers.toArray())
+    // Importing again changes nothing.
+    expect((await restoreBackup(target, parsed.backup)).added).toBe(0)
+
+    const { lockers: _omit, ...old } = parsed.backup
+    void _omit
+    const legacy = parseBackup(JSON.stringify(old))
+    expect(legacy.ok && legacy.backup.lockers).toEqual([])
   })
 })

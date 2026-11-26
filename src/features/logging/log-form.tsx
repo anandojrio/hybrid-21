@@ -4,9 +4,10 @@ import { useLogs } from '@/app/logs-store'
 import type { SessionLogInput } from '@/db'
 import { getChoiceGroup } from '@/data/training-plan'
 import { canCompleteSession } from '@/domain/status'
-import type { GymLog, MobilityLog, PlannedSession, RunLog } from '@/domain/types'
+import type { BikeLog, GymLog, MobilityLog, PlannedSession, RunLog } from '@/domain/types'
 import { formatIsoDate } from '@/lib/dates'
 import { SwitchRow } from '@/components/form-controls'
+import { BikeLogForm } from './bike-log-form'
 import { GymLogForm } from './gym-log-form'
 import { LOG_FORM_ID, LogFormDrawer } from './log-form-drawer'
 import { MobilityLogForm } from './mobility-log-form'
@@ -66,6 +67,13 @@ export function LogForm({ session, onClose }: LogFormProps) {
   if (session.run) {
     form = (
       <RunLogForm {...common} log={existing?.kind === 'run' ? (existing as RunLog) : undefined} />
+    )
+  } else if (session.bike) {
+    form = (
+      <BikeLogForm
+        {...common}
+        log={existing?.kind === 'bike' ? (existing as BikeLog) : undefined}
+      />
     )
   } else if (session.type === 'mob') {
     form = (

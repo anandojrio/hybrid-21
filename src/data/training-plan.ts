@@ -1,11 +1,14 @@
 import { addDays, compareIsoDates, dayOfWeek, daysBetween } from '../lib/dates'
 import type { IsoDate, PlannedSession, PlanWeek } from '../domain/types'
+import { ACL_PLAN_END, ACL_PLAN_FROM, ACL_SESSIONS, aclWeekFocus } from './acl-plan'
 import { RUNNING_PLAN, type RunPlanEntry, type RunSlot } from './running-plan'
 
 export const PLAN_START: IsoDate = '2026-09-21'
-export const RACE_DATE: IsoDate = '2026-12-12'
-export const PLAN_END: IsoDate = RACE_DATE
-export const TOTAL_WEEKS = 12
+/** Open-ended ACL plan; extend `ACL_PLAN_END` when the surgery date is known. */
+export const PLAN_END: IsoDate = ACL_PLAN_END
+export const TOTAL_WEEKS = Math.floor(daysBetween(PLAN_START, PLAN_END) / 7) + 1
+/** Weeks 1–10 come from the half-marathon plan; it ended on 2026-11-25. */
+const OLD_PLAN_WEEKS = 10
 
 const WEEK_FOCUS: Record<number, Pick<PlanWeek, 'focus' | 'cutback' | 'taper'>> = {
   1: { focus: 'Establish tolerance' },
@@ -17,17 +20,13 @@ const WEEK_FOCUS: Record<number, Pick<PlanWeek, 'focus' | 'cutback' | 'taper'>> 
   7: { focus: 'Aerobic strength' },
   8: { focus: 'Cutback', cutback: true },
   9: { focus: 'Return after travel' },
-  10: { focus: 'Build' },
-  11: { focus: 'Sharpen', taper: true },
-  12: { focus: 'Taper and race', taper: true },
 }
 
 export const PLAN_WEEKS: readonly PlanWeek[] = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
   const week = i + 1
   const start = addDays(PLAN_START, i * 7)
   const naturalEnd = addDays(start, 6)
-  const focus = WEEK_FOCUS[week]
-  if (!focus) throw new Error(`Missing focus for week ${week}`)
+  const focus = WEEK_FOCUS[week] ?? aclWeekFocus(week)
   return {
     week,
     start,
@@ -57,8 +56,6 @@ const RETURN_WEEK = 9
 const THURSDAY_HOCKEY_NOTE: Record<number, string> = {
   9: 'Play easy, and only if you can sleep in on Friday.',
   10: 'Better skipped: this is the biggest running week.',
-  11: 'Play easy, and only if you can sleep in on Friday.',
-  12: 'Skip it: two days before the race.',
 }
 
 /** First week back after illness: lighter gym work. */
@@ -66,10 +63,9 @@ const REBUILD_WEEK = 4
 const REBUILD_GYM_NOTE =
   'Back from illness: about 2/3 of the sets at RIR 3; no load increases this week.'
 
-function runEntry(week: number, slot: RunSlot): RunPlanEntry {
-  const entry = RUNNING_PLAN.find((e) => e.week === week && e.slot === slot)
-  if (!entry) throw new Error(`Missing run for week ${week} ${slot}`)
-  return entry
+/** Undefined for runs dropped by the ACL plan (from 2026-11-26). */
+function runEntry(week: number, slot: RunSlot): RunPlanEntry | undefined {
+  return RUNNING_PLAN.find((e) => e.week === week && e.slot === slot)
 }
 
 function legTemplate(week: number): string {
@@ -96,7 +92,6 @@ function buildFullBodyWeek(
 ) {
   const { week, focus } = planWeek
   const w = pad(week)
-  const raceWeek = week === TOTAL_WEEKS
 
   push({
     id: `w${w}-mon-full`,
@@ -106,14 +101,13 @@ function buildFullBodyWeek(
     title: 'Full Body A',
     goal: 'Heavy squat, bench and pull-ups with a short hinge, calf and trunk finish.',
     templateId: 'full-a',
-    coachingNote: raceWeek
-      ? 'Race week: squat, bench and pull-ups only, 2 sets each at RIR 3. Nothing to failure.'
-      : week === RETURN_WEEK
+    coachingNote:
+      week === RETURN_WEEK
         ? 'Back after travel: about 10% lighter loads at RIR 3 this week.'
         : undefined,
   })
 
-  const tue = runEntry(week, 'tue')
+  const tue = runEntry(week, 'tue')!
   push({
     id: `w${w}-tue-run`,
     date: tue.date,
@@ -125,43 +119,36 @@ function buildFullBodyWeek(
     coachingNote: runNote(tue),
   })
   const core = week % 2 === 1 ? 'A' : 'B'
-  const light = raceWeek
-  const twoSets = week === RETURN_WEEK || Boolean(planWeek.taper)
+  const twoSets = week === RETURN_WEEK
   push({
     id: `w${w}-tue-mob`,
     date: date(1),
     order: 2,
     type: 'mob',
-    title: light ? `Mobility + Core ${core} (light)` : `Mobility + Core ${core}`,
+    title: `Mobility + Core ${core}`,
     goal: 'Hip, ankle and thoracic mobility, kettlebell core work, then static stretching.',
     templateId: core === 'A' ? 'mob-a' : 'mob-b',
     coreSession: core,
-    lightMobility: light || undefined,
     twoSetsAllowed: twoSets || undefined,
-    coachingNote: light
-      ? 'Race week: light mobility and 1–2 easy sets only.'
-      : twoSets
-        ? 'Two sets per exercise are fine this week.'
+    coachingNote: twoSets ? 'Two sets per exercise are fine this week.' : undefined,
+  })
+
+  push({
+    id: `w${w}-wed-full`,
+    date: date(2),
+    order: 1,
+    type: 'full',
+    title: 'Full Body B',
+    goal: 'Single-leg work and upper-body volume, lighter on the legs than session A.',
+    templateId: 'full-b',
+    coachingNote:
+      week === RETURN_WEEK
+        ? 'Back after travel: about 10% lighter loads at RIR 3 this week.'
         : undefined,
   })
 
-  if (!raceWeek) {
-    push({
-      id: `w${w}-wed-full`,
-      date: date(2),
-      order: 1,
-      type: 'full',
-      title: 'Full Body B',
-      goal: 'Single-leg work and upper-body volume, lighter on the legs than session A.',
-      templateId: 'full-b',
-      coachingNote:
-        week === RETURN_WEEK
-          ? 'Back after travel: about 10% lighter loads at RIR 3 this week.'
-          : undefined,
-    })
-  }
-
   const thu = runEntry(week, 'thu')
+  if (!thu) return
   push({
     id: `w${w}-thu-run`,
     date: thu.date,
@@ -212,7 +199,7 @@ function buildWeek(planWeek: PlanWeek): PlannedSession[] {
     })
 
     // Tuesday — RUN, then MOB later in the day
-    const tue = runEntry(week, 'tue')
+    const tue = runEntry(week, 'tue')!
     push({
       id: `w${w}-tue-run`,
       date: tue.date,
@@ -224,23 +211,17 @@ function buildWeek(planWeek: PlanWeek): PlannedSession[] {
       coachingNote: runNote(tue),
     })
     const core = week % 2 === 1 ? 'A' : 'B'
-    const light = week === 12
     push({
       id: `w${w}-tue-mob`,
       date: date(1),
       order: 2,
       type: 'mob',
-      title: light ? `Mobility + Core ${core} (light)` : `Mobility + Core ${core}`,
+      title: `Mobility + Core ${core}`,
       goal: 'Hip, ankle and thoracic mobility, kettlebell core work, then static stretching.',
       templateId: core === 'A' ? 'mob-a' : 'mob-b',
       coreSession: core,
-      lightMobility: light || undefined,
       twoSetsAllowed: twoSetsAllowed || undefined,
-      coachingNote: light
-        ? 'Race week: light mobility and 1–2 easy sets only.'
-        : twoSetsAllowed
-          ? 'Two sets per exercise are fine this week.'
-          : undefined,
+      coachingNote: twoSetsAllowed ? 'Two sets per exercise are fine this week.' : undefined,
     })
 
     const pushSession = (day: 'wed' | 'thu', order: number) =>
@@ -252,11 +233,7 @@ function buildWeek(planWeek: PlanWeek): PlannedSession[] {
         title: 'Upper Body',
         goal: 'Chest, biceps and front-shoulder strength; bench press is the main measurable lift.',
         templateId: 'push',
-        coachingNote:
-          gymNote ??
-          (week === TOTAL_WEEKS
-            ? 'Race week: use the lighter A-week contingency (bench 4 × 4–6, incline 2–3 sets, no shoulder press).'
-            : undefined),
+        coachingNote: gymNote,
       })
 
     const iceSession = (day: 'wed' | 'thu', order = 1) =>
@@ -267,15 +244,11 @@ function buildWeek(planWeek: PlanWeek): PlannedSession[] {
         type: 'ice',
         title: 'Ice Hockey',
         goal: 'Ice hockey session.',
-        coachingNote:
-          week === TOTAL_WEEKS && day === 'thu'
-            ? 'Two days before the race: an easy skate or skip it.'
-            : undefined,
       })
 
     // Midweek run (Thursday in weeks 1–2, Wednesday from week 4), optionally football.
     const midweekRun = (slot: 'wed' | 'thu', order: number) => {
-      const entry = runEntry(week, slot)
+      const entry = runEntry(week, slot)!
       const choiceGroupId = entry.orSoccer ? `w${w}-${slot}-choice` : undefined
       push({
         id: `w${w}-${slot}-run`,
@@ -334,38 +307,44 @@ function buildWeek(planWeek: PlanWeek): PlannedSession[] {
     })
   }
 
-  // Saturday — LONG, or RACE on race day
+  // Saturday — LONG
   const sat = runEntry(week, 'sat')
-  const isRace = sat.date === RACE_DATE
-  push({
-    id: isRace ? `w${w}-sat-race` : `w${w}-sat-long`,
-    date: sat.date,
-    order: 1,
-    type: isRace ? 'race' : 'long',
-    title: sat.title,
-    goal: isRace ? 'Race the half-marathon at controlled HM effort.' : focus,
-    run: sat.run,
-    coachingNote: runNote(sat),
-  })
-
-  // Sunday — ICE (the plan ends on race day)
-  const sunday = date(6)
-  if (compareIsoDates(sunday, PLAN_END) <= 0) {
+  if (sat) {
     push({
-      id: `w${w}-sun-ice`,
-      date: sunday,
+      id: `w${w}-sat-long`,
+      date: sat.date,
       order: 1,
-      type: 'ice',
-      title: 'Ice Hockey',
-      goal: 'Ice hockey session.',
-      coachingNote:
-        week === TOTAL_WEEKS - 1
-          ? 'Six days before the race: play at moderate intensity, no extra shifts.'
-          : undefined,
+      type: 'long',
+      title: sat.title,
+      goal: focus,
+      run: sat.run,
+      coachingNote: runNote(sat),
     })
   }
 
-  return sessions
+  // Sunday — ICE
+  push({
+    id: `w${w}-sun-ice`,
+    date: date(6),
+    order: 1,
+    type: 'ice',
+    title: 'Ice Hockey',
+    goal: 'Ice hockey session.',
+  })
+
+  // Everything from the ACL cutover on comes from the ACL plan.
+  return sessions.filter((s) => compareIsoDates(s.date, ACL_PLAN_FROM) < 0)
+}
+
+const DAY_SLUG = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+
+/** ACL-plan sessions get the same stable `w..-day-type` IDs as the old plan. */
+function aclSessions(): PlannedSession[] {
+  return ACL_SESSIONS.map((s) => {
+    const week = Math.floor(daysBetween(PLAN_START, s.date) / 7) + 1
+    const day = dayOfWeek(s.date)
+    return { ...s, id: `w${pad(week)}-${DAY_SLUG[day - 1]}-${s.type}`, week, dayOfWeek: day }
+  })
 }
 
 function sortSessions(a: PlannedSession, b: PlannedSession): number {
@@ -373,8 +352,10 @@ function sortSessions(a: PlannedSession, b: PlannedSession): number {
 }
 
 /** The canonical, immutable plan. UI and calendar sync both derive from this list. */
-export const PLANNED_SESSIONS: readonly PlannedSession[] =
-  PLAN_WEEKS.flatMap(buildWeek).sort(sortSessions)
+export const PLANNED_SESSIONS: readonly PlannedSession[] = [
+  ...PLAN_WEEKS.slice(0, OLD_PLAN_WEEKS).flatMap(buildWeek),
+  ...aclSessions(),
+].sort(sortSessions)
 
 const byId = new Map(PLANNED_SESSIONS.map((s) => [s.id, s]))
 
@@ -404,7 +385,7 @@ export function getChoiceGroup(choiceGroupId: string): PlannedSession[] {
   return PLANNED_SESSIONS.filter((s) => s.choiceGroupId === choiceGroupId)
 }
 
-/** Plan week (1–12) containing the date, or null outside the plan. */
+/** Plan week containing the date, or null outside the plan. */
 export function getPlanWeek(date: IsoDate): PlanWeek | null {
   const offset = daysBetween(PLAN_START, date)
   if (offset < 0 || compareIsoDates(date, PLAN_END) > 0) return null

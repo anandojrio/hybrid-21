@@ -31,3 +31,6 @@ test-results
 .vercel
 calendar/events-plan.json
 .env*.local
+
+# Third-party HIG reference (cloned docs, not part of the app)
+.claude/skills/apple-design/

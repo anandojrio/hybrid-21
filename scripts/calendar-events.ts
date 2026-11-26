@@ -9,19 +9,21 @@ import { PLANNED_SESSIONS } from '../src/data/training-plan'
 import { deriveCalendarEvents } from '../src/lib/calendar-events'
 import { isIsoDate, todayIso } from '../src/lib/dates'
 
-/** Google Calendar event colorIds, closest match to each session type color. */
+/** Google Calendar event colorIds, closest match to each session family color. */
 const GOOGLE_COLOR_ID: Record<string, string> = {
-  leg: '6', // Tangerine
-  full: '6', // Tangerine
-  run: '9', // Blueberry
-  long: '1', // Lavender
+  // Scoreboard families (2026-11-26): strength navy, cardio amber, ice black, mobility.
+  leg: '9', // Blueberry
+  full: '9',
+  push: '9',
+  pull: '9',
+  bike: '5', // Banana
+  run: '5',
+  long: '5',
+  'run/soc': '5',
+  ice: '8', // Graphite
+  soc: '8',
+  mob: '1', // Lavender
   race: '11', // Tomato
-  ice: '7', // Peacock
-  push: '4', // Flamingo
-  pull: '3', // Grape
-  mob: '2', // Sage
-  soc: '5', // Banana
-  'run/soc': '9',
 }
 
 const fromArg = process.argv.indexOf('--from')

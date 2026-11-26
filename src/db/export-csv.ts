@@ -28,6 +28,7 @@ export const SESSIONS_CSV_HEADERS = [
   'avg_power_w',
   'total_ascent_m',
   'avg_cadence_spm',
+  'avg_bike_cadence_rpm',
   'rpe',
   'talk_test',
   'knee_pain_during',
@@ -80,8 +81,11 @@ export function buildSessionsCsv(
     .map((log): CsvValue[] => {
       const session = getSession(log.sessionId)
       const run = log.kind === 'run' ? log.result : undefined
+      const bike = log.kind === 'bike' ? log.result : undefined
+      // Fields a run and a ride share (Garmin names them the same).
+      const m = run ?? bike
       const checkIn = checkInBySession.get(log.sessionId)
-      const zones = run?.hrZonesSec ?? []
+      const zones = m?.hrZonesSec ?? []
       const row: Record<(typeof SESSIONS_CSV_HEADERS)[number], CsvValue> = {
         date: log.date,
         week: session?.week,
@@ -90,25 +94,26 @@ export function buildSessionsCsv(
         title: session?.title,
         status: log.status,
         skip_reason: log.kind === 'skip' ? log.reason : undefined,
-        distance_km: run?.distanceKm,
-        time: dur(run?.durationSec),
+        distance_km: m?.distanceKm,
+        time: dur(m?.durationSec),
         avg_pace_min_km: run ? formatPace(run.avgPaceSecPerKm) : undefined,
-        avg_hr: run?.avgHr,
-        max_hr: run?.maxHr,
+        avg_hr: m?.avgHr,
+        max_hr: m?.maxHr,
         zone1: dur(zones[0]),
         zone2: dur(zones[1]),
         zone3: dur(zones[2]),
         zone4: dur(zones[3]),
         zone5: dur(zones[4]),
-        aerobic_te: run?.aerobicTe,
-        anaerobic_te: run?.anaerobicTe,
-        avg_power_w: run?.avgPowerW,
+        aerobic_te: m?.aerobicTe,
+        anaerobic_te: m?.anaerobicTe,
+        avg_power_w: m?.avgPowerW,
         total_ascent_m: run?.totalAscentM,
         avg_cadence_spm: run?.avgCadenceSpm,
-        rpe: run?.rpe,
+        avg_bike_cadence_rpm: bike?.avgCadenceRpm,
+        rpe: m?.rpe,
         talk_test: run?.talkTest,
-        knee_pain_during: run?.kneePainDuring,
-        knee_pain_after: run?.kneePainAfter,
+        knee_pain_during: m?.kneePainDuring,
+        knee_pain_after: m?.kneePainAfter,
         knee_pain_next_morning: checkIn?.kneePainNextMorning,
         soreness: checkIn?.soreness,
         energy: checkIn?.energy,

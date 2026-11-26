@@ -7,6 +7,7 @@
   --font-sans: var(--font-system);
   --font-heading: var(--font-display);
   --font-display: var(--font-display);
+  --font-label: var(--font-label);
 
   /* Palette */
   --color-page: var(--page);
@@ -16,10 +17,12 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-inverse: var(--ink-inverse);
-  --color-cool-white: var(--cool-white);
-  --color-charcoal: var(--charcoal);
-  --color-mint: var(--mint);
-  --color-ocean: var(--ocean);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --color-navy: var(--navy);
+  --color-black: var(--black);
+  --color-ground: var(--ground);
+  --color-divider: var(--divider);
   --color-danger: var(--danger);
   --color-theme: var(--theme-accent);
   --color-theme-fg: var(--theme-accent-fg);
@@ -32,6 +35,8 @@
   --color-type-leg-fg: var(--type-leg-fg);
   --color-type-full: var(--type-full);
   --color-type-full-fg: var(--type-full-fg);
+  --color-type-bike: var(--type-bike);
+  --color-type-bike-fg: var(--type-bike-fg);
   --color-type-run: var(--type-run);
   --color-type-run-fg: var(--type-run-fg);
   --color-type-long: var(--type-long);
@@ -109,7 +114,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--ocean);
+    outline: 2px solid var(--navy);
     outline-offset: 2px;
   }
 }
@@ -120,6 +125,19 @@
 
 @utility safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* League Gothic is a caps display face: screen titles and every big number. */
+@utility font-numeral {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility brand-stripe {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--stripe);
 }
 
 @utility safe-top {

@@ -1,12 +1,13 @@
 import { runDurationRange } from '../domain/calculations'
 import { dayOfWeek, isIsoDate } from '../lib/dates'
+import { ACL_PLAN_FROM } from './acl-plan'
 import { getExercise } from './exercises'
 import { RUNNING_PLAN } from './running-plan'
 import {
+  PLAN_END,
   PLAN_START,
   PLAN_WEEKS,
   PLANNED_SESSIONS,
-  RACE_DATE,
   getChoiceGroup,
   getPlanWeek,
   getSessionsForDate,
@@ -18,10 +19,10 @@ const dayTypes = (week: number) =>
   PLANNED_SESSIONS.filter((s) => s.week === week).map((s) => `${s.dayOfWeek}:${s.type}`)
 
 describe('canonical training plan', () => {
-  it('starts Monday 2026-09-21 and has 12 weeks', () => {
+  it('starts Monday 2026-09-21 and runs Monday weeks to Sunday 2027-04-18', () => {
     expect(PLAN_START).toBe('2026-09-21')
     expect(dayOfWeek(PLAN_START)).toBe(1)
-    expect(PLAN_WEEKS.map((w) => w.start)).toEqual([
+    expect(PLAN_WEEKS.slice(0, 12).map((w) => w.start)).toEqual([
       '2026-09-21',
       '2026-09-28',
       '2026-10-05',
@@ -35,20 +36,24 @@ describe('canonical training plan', () => {
       '2026-11-30',
       '2026-12-07',
     ])
-    expect(PLAN_WEEKS.at(-1)?.end).toBe('2026-12-12')
+    expect(PLAN_WEEKS).toHaveLength(30)
+    expect(PLAN_END).toBe('2027-04-18')
+    expect(PLAN_WEEKS.at(-1)).toMatchObject({ week: 30, start: '2027-04-12', end: '2027-04-18' })
   })
 
-  it('has exactly one race, on Saturday 2026-12-12, and nothing after it', () => {
-    expect(RACE_DATE).toBe('2026-12-12')
-    const races = byType('race')
-    expect(races).toHaveLength(1)
-    expect(races[0]).toMatchObject({
-      id: 'w12-sat-race',
-      date: '2026-12-12',
-      dayOfWeek: 6,
-      week: 12,
+  it('has no race, keeps history up to Nov 25 and starts the ACL plan on Nov 27', () => {
+    expect(byType('race')).toHaveLength(0)
+    expect(PLANNED_SESSIONS.every((s) => s.date <= PLAN_END)).toBe(true)
+    expect(getSessionsForDate('2026-11-25').map((s) => s.id)).toEqual(['w10-wed-full'])
+    expect(getSessionsForDate('2026-11-26')).toEqual([])
+    const acl = PLANNED_SESSIONS.filter((s) => s.date >= ACL_PLAN_FROM)
+    expect(acl[0]).toMatchObject({
+      id: 'w10-fri-bike',
+      date: '2026-11-27',
+      title: 'Bike 30 min test',
     })
-    expect(PLANNED_SESSIONS.every((s) => s.date <= RACE_DATE)).toBe(true)
+    expect(acl.at(-1)).toMatchObject({ id: 'w30-sat-bike', date: '2027-04-17' })
+    expect(acl.some((s) => s.type === 'long' || s.type === 'full' || s.type === 'soc')).toBe(false)
   })
 
   it('uses valid date-only strings and matching weekdays for every session', () => {
@@ -113,14 +118,44 @@ describe('canonical training plan', () => {
       '6:long',
       '7:ice',
     ])
-    expect(dayTypes(12)).toEqual(['1:full', '2:run', '2:mob', '4:run', '4:ice', '6:race'])
+    // ACL plan, block 1 week 1: LEG-K, PUSH, BIKE + MOB, PULL, BIKE, test skate.
+    expect(dayTypes(12)).toEqual([
+      '1:leg',
+      '2:push',
+      '3:bike',
+      '3:mob',
+      '4:pull',
+      '6:bike',
+      '7:ice',
+    ])
+    // Rolling block week 2: Saturday LEG-K B, Friday walk–jog.
+    expect(dayTypes(20)).toEqual(['1:leg', '2:push', '3:bike', '3:mob', '4:pull', '5:run', '6:leg'])
+  })
+
+  it('rests on Dec 31 and Jan 1 and moves that week’s PULL to Saturday', () => {
+    expect(getSessionsForDate('2026-12-31')).toEqual([])
+    expect(getSessionsForDate('2027-01-01')).toEqual([])
+    expect(getSessionsForDate('2027-01-02').map((s) => s.id)).toEqual(['w15-sat-pull'])
+  })
+
+  it('has the IIHF Division IIB week as daily ICE and nothing else, Jan 17–23', () => {
+    for (let d = 17; d <= 23; d++) {
+      const sessions = getSessionsForDate(`2027-01-${d}`)
+      expect(sessions.map((s) => [s.type, s.title, s.goal])).toEqual([
+        ['ice', 'Ice Hockey', 'IIHF Division IIB'],
+      ])
+    }
+    expect(getSessionsForDate('2027-01-24')).toEqual([])
+    expect(getSessionsForDate('2027-01-25').map((s) => s.id)).toEqual(['w19-mon-leg'])
   })
 
   it('contains every run date from the running plan exactly', () => {
-    const runDates = PLANNED_SESSIONS.filter((s) => s.run).map((s) => s.date)
+    const runDates = PLANNED_SESSIONS.filter((s) => s.run && s.date < ACL_PLAN_FROM).map(
+      (s) => s.date,
+    )
     expect(runDates).toEqual(RUNNING_PLAN.map((r) => r.date))
-    // Week 3 lost its Thursday run when hockey moved to Thursday.
-    expect(runDates).toHaveLength(35)
+    // Week 3 lost its Thursday run when hockey moved; the ACL plan dropped Nov 26 onward.
+    expect(runDates).toHaveLength(27)
     for (const entry of RUNNING_PLAN) {
       const expectedDay = { tue: 2, wed: 3, thu: 4, sat: 6 }[entry.slot]
       expect(dayOfWeek(entry.date), entry.date).toBe(expectedDay)
@@ -133,10 +168,11 @@ describe('canonical training plan', () => {
       runDurationRange(PLANNED_SESSIONS.find((s) => s.id === id)!.run!)
     expect(duration('w03-tue-run')).toEqual({ min: 39, max: 39 })
     expect(duration('w09-tue-run')).toEqual({ min: 30, max: 30 })
-    expect(duration('w10-sat-long')).toEqual({ min: 80, max: 80 })
-    expect(duration('w11-sat-long')).toEqual({ min: 65, max: 65 })
     expect(duration('w03-sat-long')).toEqual({ min: 45, max: 45 })
-    expect(duration('w12-sat-race')).toBeNull()
+    // Walk–jog: reps × (jog + walk).
+    expect(duration('w16-fri-run')).toEqual({ min: 20, max: 20 })
+    expect(duration('w20-fri-run')).toEqual({ min: 24, max: 24 })
+    expect(duration('w25-fri-run')).toEqual({ min: 20, max: 20 })
   })
 
   it('makes the midweek run-or-football an either/or group only where prescribed', () => {
@@ -154,7 +190,7 @@ describe('canonical training plan', () => {
     expect(byType('soc')).toHaveLength(5)
     expect(PLANNED_SESSIONS.filter((s) => s.offAllowed).map((s) => s.id)).toEqual([
       'w08-wed-run',
-      'w12-thu-run',
+      'w14-fri-bike',
     ])
   })
 
@@ -165,21 +201,35 @@ describe('canonical training plan', () => {
     expect(getSessionsForDate('2026-09-29').map((s) => s.type)).toEqual(['run', 'mob'])
   })
 
-  it('alternates core A/B weekly with a light week 12', () => {
+  it('alternates core A/B weekly, on Wednesdays in the ACL plan', () => {
     const mob = byType('mob')
-    expect(mob.map((s) => s.coreSession).join('')).toBe('ABABABABABAB')
-    expect(mob.at(-1)?.lightMobility).toBe(true)
-    expect(mob.filter((s) => s.twoSetsAllowed).map((s) => s.week)).toEqual([
-      1, 2, 3, 4, 8, 9, 11, 12,
-    ])
+    expect(
+      mob
+        .filter((s) => s.week <= 10)
+        .map((s) => s.coreSession)
+        .join(''),
+    ).toBe('ABABABABAB')
+    const acl = mob.filter((s) => s.week > 10)
+    expect(acl.every((s) => s.dayOfWeek === 3)).toBe(true)
+    expect(
+      acl
+        .slice(0, 5)
+        .map((s) => s.coreSession)
+        .join(''),
+    ).toBe('ABABA')
+    for (let i = 1; i < acl.length; i++) {
+      if (acl[i]!.week === acl[i - 1]!.week + 1)
+        expect(acl[i]!.coreSession).not.toBe(acl[i - 1]!.coreSession)
+    }
+    expect(mob.filter((s) => s.twoSetsAllowed).map((s) => s.week)).toEqual([1, 2, 3, 4, 8, 9])
   })
 
   it('uses intro LEG volume in week 1 and adds pogo hops from week 3', () => {
-    expect(byType('leg').map((s) => s.templateId)).toEqual([
-      'leg-intro',
-      'leg-base',
-      ...Array<string>(6).fill('leg-full'),
-    ])
+    expect(
+      byType('leg')
+        .filter((s) => s.week <= 8)
+        .map((s) => s.templateId),
+    ).toEqual(['leg-intro', 'leg-base', ...Array<string>(6).fill('leg-full')])
     const ids = (id: string) =>
       WORKOUT_TEMPLATES.find((t) => t.id === id)!.exercises.map((e) => e.exerciseId)
     expect(ids('leg-intro')).not.toContain('low-pogo-hops')
@@ -187,33 +237,58 @@ describe('canonical training plan', () => {
     expect(ids('leg-full')[0]).toBe('low-pogo-hops')
   })
 
-  it('switches to two full-body sessions from week 9, with a light race-week session', () => {
-    const full = byType('full')
-    expect(full.map((s) => s.id)).toEqual([
+  it('has full-body sessions only in weeks 9–10', () => {
+    expect(byType('full').map((s) => s.id)).toEqual([
       'w09-mon-full',
       'w09-wed-full',
       'w10-mon-full',
       'w10-wed-full',
-      'w11-mon-full',
-      'w11-wed-full',
-      'w12-mon-full',
     ])
-    expect(full.every((s) => s.templateId === (s.dayOfWeek === 1 ? 'full-a' : 'full-b'))).toBe(true)
-    expect(full.at(-1)?.coachingNote).toMatch(/Race week/)
-    expect(byType('leg').every((s) => s.week <= 8)).toBe(true)
-    expect(byType('push').every((s) => s.week <= 8)).toBe(true)
-    expect(byType('pull').every((s) => s.week <= 8)).toBe(true)
   })
 
-  it('has ICE on Wednesdays (weeks 1-3), Thursdays (from Oct 8) and Sundays', () => {
-    const ice = byType('ice')
+  it('uses LEG-K A on Mondays (goblet squat in weeks 1–2) and LEG-K B on Saturdays', () => {
+    const legK = byType('leg').filter((s) => s.week >= 12)
+    expect(legK.filter((s) => s.templateId === 'leg-k-a-goblet').map((s) => s.id)).toEqual([
+      'w12-mon-leg',
+      'w13-mon-leg',
+    ])
+    expect(legK.every((s) => (s.dayOfWeek === 1) === s.templateId!.startsWith('leg-k-a'))).toBe(
+      true,
+    )
+    expect(legK.filter((s) => s.templateId === 'leg-k-b').every((s) => s.dayOfWeek === 6)).toBe(
+      true,
+    )
+    for (const s of [...legK, ...byType('bike')])
+      expect(s.coachingNote, s.id).toMatch(/Knee routine twice a day/)
+  })
+
+  it('gives every ACL run the run-test criteria and the ride-instead note', () => {
+    const runs = byType('run').filter((s) => s.date >= ACL_PLAN_FROM)
+    expect(runs.map((s) => s.date).slice(0, 2)).toEqual(['2027-01-08', '2027-01-13'])
+    for (const s of runs) {
+      expect(s.run?.returnToRun).toBe(true)
+      expect(s.coachingNote).toMatch(/otherwise ride BIKE for the same time/)
+    }
+    expect(runs.filter((s) => s.date >= '2027-01-25').every((s) => s.dayOfWeek === 5)).toBe(true)
+  })
+
+  it('had ICE on Wednesdays (weeks 1-3), Thursdays (from Oct 8) and Sundays', () => {
+    const ice = byType('ice').filter((s) => s.date < ACL_PLAN_FROM)
     const day = (s: (typeof ice)[number]) =>
       s.dayOfWeek === 7 || (s.dayOfWeek === 3 ? s.week <= 3 : s.dayOfWeek === 4 && s.week >= 3)
     expect(ice.every(day)).toBe(true)
-    expect(ice).toHaveLength(24)
-    const thursdayFromWeek9 = ice.filter((s) => s.week >= 9 && s.dayOfWeek === 4)
-    expect(thursdayFromWeek9.every((s) => s.title === 'Ice Hockey (optional)')).toBe(true)
-    expect(thursdayFromWeek9.at(-1)?.coachingNote).toMatch(/Skip it/)
+    expect(ice).toHaveLength(19)
+  })
+
+  it('has only test skates and the championship as ICE after Nov 25', () => {
+    const ice = byType('ice').filter((s) => s.date >= ACL_PLAN_FROM)
+    expect(ice.filter((s) => s.title.startsWith('Test skate')).map((s) => s.date)).toEqual([
+      '2026-12-13',
+      '2026-12-20',
+      '2027-01-10',
+    ])
+    expect(ice.filter((s) => s.goal === 'IIHF Division IIB')).toHaveLength(7)
+    expect(ice).toHaveLength(10)
   })
 
   it('references only known exercises', () => {
@@ -227,7 +302,8 @@ describe('canonical training plan', () => {
 
   it('returns null plan week outside the plan', () => {
     expect(getPlanWeek('2026-09-20')).toBeNull()
-    expect(getPlanWeek('2026-12-13')).toBeNull()
+    expect(getPlanWeek('2027-04-19')).toBeNull()
+    expect(getPlanWeek('2026-12-13')?.week).toBe(12)
     expect(getPlanWeek('2026-09-29')?.week).toBe(2)
   })
 })
