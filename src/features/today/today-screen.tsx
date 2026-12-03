@@ -1,4 +1,3 @@
-import { HardDriveDownload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useStaggerIn } from '@/lib/motion'
 import { useNavigate } from 'react-router'
@@ -8,7 +7,6 @@ import { ScreenHeader } from '@/components/screen-header'
 import { SessionTypeBadge } from '@/components/session-type-badge'
 import { getPlanWeek, getVisibleSessionsForDate, PLAN_END, PLAN_START } from '@/data/training-plan'
 import type { PlannedSession } from '@/domain/types'
-import { useBackupStatus } from '@/hooks/use-backup-status'
 import { useToday } from '@/hooks/use-today'
 import { addDays, compareIsoDates, formatIsoDate, startOfIsoWeek } from '@/lib/dates'
 import { LogForm } from '@/features/logging/log-form'
@@ -30,7 +28,6 @@ export default function TodayScreen() {
   const week = getPlanWeek(today)
   const tomorrow = addDays(today, 1)
   const tomorrowSessions = getVisibleSessionsForDate(tomorrow)
-  const { reminderDue } = useBackupStatus()
   const [formSession, setFormSession] = useState<PlannedSession | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   useStaggerIn(contentRef, 'today')
@@ -61,17 +58,6 @@ export default function TodayScreen() {
 
       <div ref={contentRef} className="contents">
         <MorningCheckInPrompt today={today} />
-
-        {reminderDue ? (
-          <ListGroup>
-            <ListRow
-              leading={<HardDriveDownload aria-hidden className="text-theme-ink size-5" />}
-              title="Back up your logs"
-              subtitle="No backup in the last 7 days"
-              onClick={() => navigate('/settings')}
-            />
-          </ListGroup>
-        ) : null}
 
         {beforePlan ? (
           <ListGroup>

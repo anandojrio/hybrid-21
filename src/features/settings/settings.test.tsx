@@ -99,9 +99,9 @@ describe('Settings', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
-  it('reminds about backups on Today and links to Settings', async () => {
+  it('marks the Settings gear when a backup is due', async () => {
     const router = renderApp('/', NOW)
-    await userEvent.click(await screen.findByRole('button', { name: /Back up your logs/ }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Settings, backup due' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'))
   })
 

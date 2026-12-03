@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useLogs } from '@/app/logs-store'
 import { dueReminders } from '@/features/agenda/agenda-meta'
 import { useToday } from '@/hooks/use-today'
+import { useBackupStatus } from '@/hooks/use-backup-status'
 
 interface ScreenHeaderProps {
   title: string
@@ -40,6 +41,8 @@ export function ScreenHeader({
   const location = useLocation()
   // 'default' means this screen was opened directly, so there is no in-app page to go back to.
   const canGoBack = location.key !== 'default'
+  // Backup reminder lives on the gear (moved off Today on 2026-12-03); Settings explains it.
+  const backupDue = useBackupStatus().reminderDue && variant === 'tab'
   return (
     <header
       className={cn(
@@ -73,10 +76,17 @@ export function ScreenHeader({
             variant="ghost"
             size="icon"
             asChild
-            className="-mr-2 text-white hover:bg-white/10"
+            className="relative -mr-2 text-white hover:bg-white/10"
           >
-            <Link to="/settings" aria-label="Settings">
+            <Link to="/settings" aria-label={backupDue ? 'Settings, backup due' : 'Settings'}>
               <Settings className="size-6" />
+              {backupDue ? (
+                <span
+                  aria-hidden
+                  data-backup-dot
+                  className="bg-amber ring-navy absolute top-2 right-1.5 size-2.5 rounded-full ring-2"
+                />
+              ) : null}
             </Link>
           </Button>
         ) : null}

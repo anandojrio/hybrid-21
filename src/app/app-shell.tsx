@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCalendarSync } from './use-calendar-sync'
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useOutlet } from 'react-router'
+import { useLocation, useNavigate, useNavigationType, useOutlet } from 'react-router'
+import { useEdgeSwipeBack } from './use-edge-swipe-back'
 import { BottomNav } from '@/components/bottom-nav/bottom-nav'
 import { OfflineIndicator } from '@/components/offline-indicator'
 import { Toaster } from '@/components/ui/sonner'
@@ -13,20 +14,48 @@ import { SessionTransitionProvider } from './session-transition'
 
 /**
  * Mobile shell: centered 480 px column, safe areas, animated screen transitions and the
- * floating bottom navigation. Screens without a tab (Settings) hide the navigation.
+ * floating bottom navigation. Screens without a tab (Settings, Notes, details) hide it.
+ *
+ * Transitions (owner choice 2026-12-03, option 1 "native push"): a screen opened from another
+ * slides in from the right over the previous one, which drifts left and dims; Back reverses
+ * it. Tabs crossfade with a small shift in tab order.
  */
 const EASE = [0.22, 1, 0.36, 1] as const
+const PUSH_S = 0.45
+
+type Move = { kind: 'push' | 'pop' | 'tab'; dir: number }
 
 const screenVariants = {
-  enter: (direction: number) =>
-    direction ? { opacity: 0, x: direction * 56 } : { opacity: 0, y: 18, scale: 0.985 },
-  center: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.34, ease: EASE } },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction * -40,
-    transition: { duration: 0.2, ease: EASE },
+  enter: ({ kind, dir }: Move) =>
+    kind === 'push'
+      ? { x: '100%', opacity: 1, zIndex: 2 }
+      : kind === 'pop'
+        ? { x: '-30%', zIndex: 0, opacity: 0.6 }
+        : { x: dir * 12, opacity: 0, zIndex: 1 },
+  center: ({ kind }: Move) => ({
+    x: 0,
+    opacity: 1,
+    transition: {
+      duration: kind === 'tab' ? 0.4 : PUSH_S,
+      ease: EASE,
+      delay: kind === 'tab' ? 0.06 : 0,
+    },
   }),
+  exit: ({ kind, dir }: Move) =>
+    kind === 'push'
+      ? {
+          x: '-30%',
+          zIndex: 0,
+          opacity: 0.6,
+          transition: { duration: PUSH_S, ease: EASE },
+        }
+      : kind === 'pop'
+        ? { x: '100%', zIndex: 2, transition: { duration: 0.4, ease: EASE } }
+        : { x: dir * -12, opacity: 0, transition: { duration: 0.24, ease: EASE } },
 }
+
+/** Tab screens are the root level; everything else is pushed on top of them. */
+const depthOf = (pathname: string) => (tabForPath(pathname) ? 0 : 1)
 
 /** Follows iPhone Reduce Motion unless the owner turns animations always on (Settings). */
 export function AppShell() {
@@ -46,14 +75,35 @@ function Shell() {
   const tabIndex = NAV_ITEMS.findIndex((item) => item.key === activeTab)
   const reduceMotion = useReduceMotion()
 
-  // Tab switches slide in tab order; other screens rise in. Derived from the previous tab.
-  const [tabState, setTabState] = useState({ index: tabIndex, direction: 0 })
-  if (tabState.index !== tabIndex) {
-    const direction =
-      tabIndex === -1 || tabState.index === -1 ? 0 : Math.sign(tabIndex - tabState.index)
-    setTabState({ index: tabIndex, direction })
+  const navigationType = useNavigationType()
+  const [move, setMove] = useState<Move & { path: string; index: number }>({
+    kind: 'tab',
+    dir: 0,
+    path: location.pathname,
+    index: tabIndex,
+  })
+  if (move.path !== location.pathname) {
+    const from = depthOf(move.path)
+    const to = depthOf(location.pathname)
+    const kind: Move['kind'] =
+      to > from
+        ? 'push'
+        : to < from
+          ? 'pop'
+          : to === 0
+            ? 'tab'
+            : navigationType === 'POP'
+              ? 'pop'
+              : 'push'
+    setMove({
+      kind,
+      dir: Math.sign(tabIndex - move.index),
+      path: location.pathname,
+      index: tabIndex,
+    })
   }
-  const direction = tabState.direction
+  const custom: Move = { kind: move.kind, dir: move.dir }
+  useEdgeSwipeBack(depthOf(location.pathname) > 0)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -66,19 +116,19 @@ function Shell() {
 
   return (
     <SessionTransitionProvider>
-      <div className="bg-page relative mx-auto flex min-h-dvh max-w-(--app-max-width) flex-col">
+      <div className="bg-page relative mx-auto flex min-h-dvh max-w-(--app-max-width) flex-col overflow-x-clip">
         <OfflineIndicator />
         <UpdatePrompt />
         <Toaster />
-        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+        <AnimatePresence mode="popLayout" initial={false} custom={custom}>
           <motion.main
             key={location.pathname}
-            custom={direction}
+            custom={custom}
             variants={screenVariants}
             initial={reduceMotion ? false : 'enter'}
             animate="center"
             exit={reduceMotion ? undefined : 'exit'}
-            className="flex flex-1 flex-col gap-2.5 px-3 pt-[max(12px,env(safe-area-inset-top))]"
+            className="bg-page flex min-h-dvh flex-1 flex-col gap-2.5 px-3 pt-[max(12px,env(safe-area-inset-top))]"
             style={{
               paddingBottom: activeTab
                 ? 'calc(var(--nav-height) + 32px + env(safe-area-inset-bottom))'
