@@ -25,12 +25,19 @@ interface AgendaEditorProps {
   kinds?: readonly AgendaKind[]
 }
 
+const FORM_ID = 'agenda-form'
 const ALL_KINDS: readonly AgendaKind[] = ['physio', 'game', 'reminder']
 
 export function AgendaEditor({ draft, onClose, kinds = ALL_KINDS }: AgendaEditorProps) {
   return (
-    <Drawer open={draft !== null} onOpenChange={(open) => !open && onClose()}>
-      <DrawerContent className="bg-page mx-auto max-w-(--app-max-width) rounded-t-[28px] border-none">
+    // Full-height sheet like the logging drawer: vaul's input repositioning made the sheet jump
+    // and hid the field under the iPhone keyboard.
+    <Drawer
+      open={draft !== null}
+      onOpenChange={(open) => !open && onClose()}
+      repositionInputs={false}
+    >
+      <DrawerContent className="bg-page mx-auto h-[calc(100dvh-env(safe-area-inset-top)-12px)] max-h-none max-w-(--app-max-width) rounded-t-[28px] border-none">
         {draft ? <EditorBody draft={draft} onClose={onClose} kinds={kinds} /> : null}
       </DrawerContent>
     </Drawer>
@@ -102,23 +109,49 @@ function EditorBody({
 
   return (
     <>
-      <DrawerHeader className="mx-4 mt-3 mb-2 rounded-3xl p-4 text-left" style={meta.style}>
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide">
-          <Icon aria-hidden className="size-4" strokeWidth={2.25} />
-          {meta.slug}
-        </p>
-        <DrawerTitle className="font-display text-[34px] leading-[0.9] font-normal tracking-[0.01em] text-current uppercase">
-          {existing ? `Edit ${meta.label}` : `Add ${meta.label}`}
-        </DrawerTitle>
-        <DrawerDescription className="text-current opacity-85">
-          {reminder
-            ? 'Reminders with a date go to Google Calendar.'
-            : 'Goes to Google Calendar with a notification.'}
-        </DrawerDescription>
+      <DrawerHeader
+        className="mx-4 mt-3 mb-2 flex-row items-start justify-between gap-2 rounded-3xl p-4 text-left"
+        style={meta.style}
+      >
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide">
+            <Icon aria-hidden className="size-4" strokeWidth={2.25} />
+            {meta.slug}
+          </p>
+          <DrawerTitle className="font-display text-[34px] leading-[0.9] font-normal tracking-[0.01em] text-current uppercase">
+            {existing ? `Edit ${meta.label}` : `Add ${meta.label}`}
+          </DrawerTitle>
+          <DrawerDescription className="text-current opacity-85">
+            {reminder
+              ? 'Reminders with a date go to Google Calendar.'
+              : 'Goes to Google Calendar with a notification.'}
+          </DrawerDescription>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="-mr-2 text-current hover:bg-black/10"
+          onClick={onClose}
+        >
+          Cancel
+        </Button>
       </DrawerHeader>
       <form
-        className="flex flex-col gap-4 overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+        id={FORM_ID}
+        className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-6"
         data-vaul-no-drag
+        onFocus={(e) => {
+          // Keeps the focused field in view above the keyboard. Scrolls only the form:
+          // scrollIntoView would also scroll the page behind the sheet on iOS.
+          const form = e.currentTarget
+          const field = e.target
+          if (!(field instanceof HTMLInputElement)) return
+          setTimeout(() => {
+            const top = field.offsetTop - form.offsetTop - 24
+            if (top > form.scrollTop) form.scrollTo({ top, behavior: 'smooth' })
+          }, 300)
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           void save()
@@ -201,9 +234,6 @@ function EditorBody({
             {errors.form}
           </p>
         ) : null}
-        <Button type="submit" className="w-full" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </Button>
         {existing ? (
           <ConfirmDialog
             trigger={
@@ -219,6 +249,11 @@ function EditorBody({
           />
         ) : null}
       </form>
+      <div className="border-separator bg-page border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <Button type="submit" form={FORM_ID} className="w-full" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </Button>
+      </div>
     </>
   )
 }

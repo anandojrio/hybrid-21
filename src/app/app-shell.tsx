@@ -66,7 +66,7 @@ function Shell() {
 
   return (
     <SessionTransitionProvider>
-      <div className="relative mx-auto flex min-h-dvh max-w-(--app-max-width) flex-col">
+      <div className="bg-page relative mx-auto flex min-h-dvh max-w-(--app-max-width) flex-col">
         <OfflineIndicator />
         <UpdatePrompt />
         <Toaster />

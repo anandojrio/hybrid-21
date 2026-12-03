@@ -93,13 +93,23 @@
   * {
     @apply border-border outline-ring/60;
   }
+  /* Navy above the page: pulling down past the top (and iOS's top edge tint) shows the hero's
+     navy, not a pale strip. A fixed cream layer covers the lower half for the bottom bounce. */
   html {
     @apply font-sans;
+    background-color: var(--navy);
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
+  html::before {
+    content: '';
+    position: fixed;
+    inset: 50% 0 0;
+    z-index: -1;
+    background: var(--page);
+  }
   body {
-    @apply bg-page text-ink antialiased;
+    @apply text-ink antialiased;
     font-size: 16px;
     line-height: 1.5;
   }
