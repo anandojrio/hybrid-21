@@ -141,21 +141,81 @@ const continuousRun = (minutes: number) =>
     minutes: r(minutes),
   })
 
-const SKATE_GOAL = '20–30 min with the knee brace: easy, no contact, no hard stops or sharp turns.'
-const skate = (n: number, note?: string): AclDraft => ({
-  date: '',
-  type: 'ice',
-  title: `Test skate ${n}`,
-  goal: SKATE_GOAL,
-  coachingNote: note,
-})
-
 const championship = (): AclDraft => ({
   date: '',
   type: 'ice',
   title: 'Ice Hockey',
   goal: 'IIHF Division IIB',
 })
+
+const PHYSIO_BIKE_NOTE =
+  'Easy spin on top of physio: RPE 3, cadence 80–90, light resistance. Skip the next ride if the knee is swollen or straightens less the next morning.'
+const physioBike = (minutes: number) => bike(minutes, { note: PHYSIO_BIKE_NOTE })
+
+const stab = (note?: string): AclDraft => ({
+  date: '',
+  type: 'mob',
+  title: 'Knee Stability + Core',
+  goal: 'Single-leg control, hip strength and reactive stability for the knee.',
+  templateId: 'knee-stab',
+  coachingNote: [note, KNEE_ROUTINE_NOTE].filter(Boolean).join(' '),
+})
+
+const COND_GOAL = 'Referee conditioning: repeated hard efforts on a knee-friendly bike.'
+/** Bike conditioning for refereeing (3 periods of skating with repeated bursts). */
+const COND = {
+  minutes: bike(40, {
+    title: 'Bike 40 min · 6 × 1 min',
+    goal: COND_GOAL,
+    prescription: '10 min easy, 6 × (1 min at RPE 7 + 2 min easy), easy to 40 min',
+    segments: [
+      { label: '10 min easy' },
+      { label: '6 × 1 min at RPE 7', detail: '2 min easy between' },
+      { label: 'Easy to 40 min' },
+    ],
+  }),
+  surges: bike(45, {
+    title: 'Bike 45 min · 3 × 8 min',
+    goal: COND_GOAL,
+    prescription:
+      '10 min easy, 3 × 8 min at RPE 6 with a 15 s surge every 2 min, 3 min easy between',
+    segments: [
+      { label: '10 min easy' },
+      { label: '3 × 8 min at RPE 6', detail: '15 s surge every 2 min, 3 min easy between' },
+      { label: 'Easy to 45 min' },
+    ],
+  }),
+  sprints: bike(50, {
+    title: 'Bike 50 min · 10 × 30 s + tempo',
+    goal: COND_GOAL,
+    prescription:
+      '10 min easy, 10 × (30 s at RPE 8 + 60 s easy), 5 min easy, 15 min at RPE 5–6, 5 min easy',
+    segments: [
+      { label: '10 min easy' },
+      { label: '10 × 30 s at RPE 8', detail: '60 s easy between' },
+      { label: '5 min easy' },
+      { label: '15 min tempo at RPE 5–6' },
+      { label: '5 min easy' },
+    ],
+  }),
+  periods: bike(75, {
+    title: 'Bike 75 min · 3 periods',
+    goal: 'Championship simulation: three 18-minute periods with surges.',
+    prescription:
+      '10 min easy, 3 × 18 min at RPE 5–6 with a 20 s surge every 90 s, 3 min easy between, 5 min easy',
+    segments: [
+      { label: '10 min easy' },
+      { label: '3 × 18 min at RPE 5–6', detail: '20 s surge every 90 s, 3 min easy between' },
+      { label: '5 min easy' },
+    ],
+  }),
+  sharpen: bike(30, {
+    title: 'Bike 30 min + 4 × 20 s',
+    goal: 'Stay sharp and fresh before the championship.',
+    prescription: '30 min easy with 4 × 20 s quick spins in the second half',
+    segments: [{ label: '30 min easy' }, { label: '4 × 20 s quick spin', detail: 'second half' }],
+  }),
+}
 
 // ---------------------------------------------------------------------------
 // Dated plan
@@ -176,58 +236,49 @@ const DAYS: [IsoDate, ...AclDraft[]][] = [
   ['2026-11-29', bike(30, { note: 'Only if Friday’s test caused no reaction.' })],
   ['2026-11-30', upper('push', `Light: bench 3 sets, the rest 2 sets. ${LOADS_60}`)],
   ['2026-12-01', bike(30)],
-  ['2026-12-03', upper('pull', `Light: pull-ups 3 sets, the rest 2 sets. ${LOADS_60}`)],
-  ['2026-12-04', bike(30)],
-  ['2026-12-05', bike(40)],
-
-  // Block 1 · week 1
-  ['2026-12-07', legK('A', 'leg-k-a-goblet')],
-  ['2026-12-08', upper('push', LOADS_60)],
-  ['2026-12-09', bike(35), mob('A')],
-  ['2026-12-10', upper('pull', LOADS_60)],
-  ['2026-12-12', bike(45)],
-  ['2026-12-13', skate(1)],
-  // Week 2
-  ['2026-12-14', legK('A', 'leg-k-a-goblet')],
-  ['2026-12-15', upper('push', LOADS_RIR)],
-  ['2026-12-16', bike(40), mob('B')],
-  ['2026-12-17', upper('pull', LOADS_RIR)],
-  ['2026-12-19', bike(r(45, 50))],
-  ['2026-12-20', skate(2, 'Only if test skate 1 caused no reaction.')],
-  // Week 3
-  ['2026-12-21', legK('A', 'leg-k-a', 'The back squat returns: start near 60 kg.')],
+  // Physio (Dec 1–16, daily, owner schedules the time): easy bike and, from Dec 7, upper body.
+  ['2026-12-04', physioBike(30)],
+  ['2026-12-06', physioBike(30)],
+  // Week 12
+  ['2026-12-07', upper('push', `First session back. ${LOADS_60}`)],
+  ['2026-12-08', physioBike(35)],
+  ['2026-12-09', upper('pull', LOADS_60)],
+  ['2026-12-10', physioBike(35)],
+  ['2026-12-11', upper('push', 'About 70% of your old loads, RIR 3.')],
+  ['2026-12-12', physioBike(40)],
+  // Week 13: physio ends Dec 16, legs start Dec 17
+  ['2026-12-14', upper('pull', LOADS_RIR)],
+  ['2026-12-15', physioBike(40)],
+  ['2026-12-16', upper('push', LOADS_RIR)],
+  ['2026-12-17', legK('A', 'leg-k-a-goblet', 'First leg session: about 60%, RIR 3–4.')],
+  ['2026-12-18', upper('pull', LOADS_RIR)],
+  ['2026-12-19', COND.minutes, stab('Start with firm-floor balance.')],
+  // Week 14 · build 1
+  ['2026-12-21', legK('A', 'leg-k-a-goblet', LOADS_RIR)],
   ['2026-12-22', upper('push', LOADS_RIR)],
-  ['2026-12-23', bike(40, { intervals: { reps: r(5), minutes: 3 } }), mob('A')],
+  ['2026-12-23', COND.surges, stab()],
   ['2026-12-24', upper('pull', LOADS_RIR)],
-  ['2026-12-25', bike(30, { offAllowed: true })],
-  ['2026-12-26', legK('B', 'leg-k-b')],
-  // Week 4 · deload (Dec 31 and Jan 1 are rest days)
-  ['2026-12-28', legK('A', 'leg-k-a', LIGHT)],
-  ['2026-12-29', upper('push', LIGHT)],
-  ['2026-12-30', bike(30), mob('B')],
-  ['2027-01-02', upper('pull', LIGHT)],
-  // Week 5
-  ['2027-01-04', legK('A', 'leg-k-a')],
+  ['2026-12-25', legK('B', 'leg-k-b', 'First LEG-K B: about 60%, RIR 3.')],
+  ['2026-12-26', COND.sprints],
+  // Week 15 · build 2 (Dec 31 and Jan 1 are rest days)
+  ['2026-12-28', legK('A', 'leg-k-a', 'The back squat to a box returns: start near 60 kg.')],
+  ['2026-12-29', upper('push', LOADS_RIR)],
+  ['2026-12-30', COND.sprints, stab('Drop landings may start if the criteria hold.')],
+  ['2027-01-02', legK('B', 'leg-k-b')],
+  ['2027-01-03', upper('pull', LOADS_RIR)],
+  // Week 16 · peak
+  ['2027-01-04', legK('A', 'leg-k-a', 'Heaviest week: RIR 2.')],
   ['2027-01-05', upper('push', LOADS_RIR)],
-  ['2027-01-06', bike(40, { intervals: { reps: r(6), minutes: 3 } }), mob('A')],
+  ['2027-01-06', COND.periods, stab()],
   ['2027-01-07', upper('pull', LOADS_RIR)],
-  ['2027-01-08', { ...intervalsRun(10, 1), title: 'Walk–jog test 1' }],
-  ['2027-01-09', legK('B', 'leg-k-b')],
-  ['2027-01-10', skate(3, 'Last check before the championship.')],
-  // Week 6 · pre-championship
+  ['2027-01-08', legK('B', 'leg-k-b', 'Heaviest week: RIR 2.')],
+  ['2027-01-09', COND.sprints],
+  // Week 17 · taper before the championship
   ['2027-01-11', legK('A', 'leg-k-a', LIGHT)],
   ['2027-01-12', upper('push', LIGHT)],
-  [
-    '2027-01-13',
-    bike(30),
-    {
-      ...intervalsRun(10, 1),
-      title: 'Walk–jog test 2',
-      coachingNote: `Only if test 1 caused no reaction. ${RUN_NOTE}`,
-    },
-  ],
+  ['2027-01-13', legK('B', 'leg-k-b', `Last leg session before the championship. ${LIGHT}`)],
   ['2027-01-14', upper('pull', LIGHT)],
-  ['2027-01-15', bike(20)],
+  ['2027-01-15', COND.sharpen],
   // IIHF Division IIB: the owner referees 5 games, no training. Jan 24 is a rest day.
   ...Array.from({ length: 7 }, (_, i): [IsoDate, AclDraft] => [
     addDays('2027-01-17', i),
@@ -290,13 +341,17 @@ export const ACL_SESSIONS: readonly (AclDraft & { order: number })[] = [
 
 /** Phase label per Monday-based plan week number (weeks 10–30). */
 export function aclWeekFocus(week: number): { focus: string; cutback?: boolean } {
-  if (week <= 11) return { focus: 'Rebuild' }
-  if (week <= 17) {
-    const n = week - 11
-    return n === 4
-      ? { focus: 'Block 1 · week 4 · deload', cutback: true }
-      : { focus: n === 6 ? 'Block 1 · week 6 · pre-championship' : `Block 1 · week ${n}` }
+  const labels: Record<number, { focus: string; cutback?: boolean }> = {
+    10: { focus: 'Rebuild' },
+    11: { focus: 'Rest + physio' },
+    12: { focus: 'Physio + upper body' },
+    13: { focus: 'Physio ends · legs from Thursday' },
+    14: { focus: 'Pre-championship · build 1' },
+    15: { focus: 'Pre-championship · build 2' },
+    16: { focus: 'Pre-championship · peak' },
+    17: { focus: 'Pre-championship · taper', cutback: true },
   }
+  if (labels[week]) return labels[week]
   if (week === 18) return { focus: 'IIHF Division IIB' }
   const i = week - 19
   const n = (i % 4) + 1

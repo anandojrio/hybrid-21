@@ -64,7 +64,7 @@ export const INTENSITY_NOTICE =
 /** Partial ACL tear (2026-11-26): replaces the old knee-pain rule everywhere. */
 export const KNEE_RULES: readonly string[] = [
   'Reduce or stop and contact the doctor if knee pain goes above 2/10, the knee swells by next morning, gives way, locks, or loses full extension.',
-  'No sports with cutting or pivoting (football, hockey games) until the surgeon decides. Ice only as the planned test skates and the championship, with the brace.',
+  'No sports with cutting or pivoting (football, playing hockey) until the surgeon decides. Ice only for refereeing (games you add and the championship), with the brace and the doctor’s OK.',
   'Bike, gym and run tests: effort and symptoms beat the plan; the plan never adapts automatically.',
 ]
 

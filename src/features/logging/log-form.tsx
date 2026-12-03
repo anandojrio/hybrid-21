@@ -75,7 +75,7 @@ export function LogForm({ session, onClose }: LogFormProps) {
         log={existing?.kind === 'bike' ? (existing as BikeLog) : undefined}
       />
     )
-  } else if (session.type === 'mob') {
+  } else if (session.type === 'mob' && session.coreSession) {
     form = (
       <MobilityLogForm
         {...common}

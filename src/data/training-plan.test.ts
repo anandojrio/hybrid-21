@@ -118,24 +118,37 @@ describe('canonical training plan', () => {
       '6:long',
       '7:ice',
     ])
-    // ACL plan, block 1 week 1: LEG-K, PUSH, BIKE + MOB, PULL, BIKE, test skate.
-    expect(dayTypes(12)).toEqual([
+    // Physio weeks: upper body Mon/Wed/Fri, easy bike in between.
+    expect(dayTypes(12)).toEqual(['1:push', '2:bike', '3:pull', '4:bike', '5:push', '6:bike'])
+    // Legs from Thursday Dec 17; Saturday conditioning bike + knee stability.
+    expect(dayTypes(13)).toEqual([
+      '1:pull',
+      '2:bike',
+      '3:push',
+      '4:leg',
+      '5:pull',
+      '6:bike',
+      '6:mob',
+    ])
+    // Build week: LEG-K A, PUSH, conditioning + STAB, PULL, LEG-K B, conditioning.
+    expect(dayTypes(14)).toEqual([
       '1:leg',
       '2:push',
       '3:bike',
       '3:mob',
       '4:pull',
+      '5:leg',
       '6:bike',
-      '7:ice',
     ])
     // Rolling block week 2: Saturday LEG-K B, Friday walk–jog.
     expect(dayTypes(20)).toEqual(['1:leg', '2:push', '3:bike', '3:mob', '4:pull', '5:run', '6:leg'])
   })
 
-  it('rests on Dec 31 and Jan 1 and moves that week’s PULL to Saturday', () => {
+  it('rests on Dec 31 and Jan 1 and moves that week’s LEG-K B and PULL to the weekend', () => {
     expect(getSessionsForDate('2026-12-31')).toEqual([])
     expect(getSessionsForDate('2027-01-01')).toEqual([])
-    expect(getSessionsForDate('2027-01-02').map((s) => s.id)).toEqual(['w15-sat-pull'])
+    expect(getSessionsForDate('2027-01-02').map((s) => s.id)).toEqual(['w15-sat-leg'])
+    expect(getSessionsForDate('2027-01-03').map((s) => s.id)).toEqual(['w15-sun-pull'])
   })
 
   it('has the IIHF Division IIB week as daily ICE and nothing else, Jan 17–23', () => {
@@ -170,7 +183,6 @@ describe('canonical training plan', () => {
     expect(duration('w09-tue-run')).toEqual({ min: 30, max: 30 })
     expect(duration('w03-sat-long')).toEqual({ min: 45, max: 45 })
     // Walk–jog: reps × (jog + walk).
-    expect(duration('w16-fri-run')).toEqual({ min: 20, max: 20 })
     expect(duration('w20-fri-run')).toEqual({ min: 24, max: 24 })
     expect(duration('w25-fri-run')).toEqual({ min: 20, max: 20 })
   })
@@ -188,10 +200,7 @@ describe('canonical training plan', () => {
       expect(getChoiceGroup(g!).map((s) => s.type)).toEqual(['run', 'soc'])
     }
     expect(byType('soc')).toHaveLength(5)
-    expect(PLANNED_SESSIONS.filter((s) => s.offAllowed).map((s) => s.id)).toEqual([
-      'w08-wed-run',
-      'w14-fri-bike',
-    ])
+    expect(PLANNED_SESSIONS.filter((s) => s.offAllowed).map((s) => s.id)).toEqual(['w08-wed-run'])
   })
 
   it('places PUSH before the midweek run and MOB after the Tuesday run', () => {
@@ -209,14 +218,14 @@ describe('canonical training plan', () => {
         .map((s) => s.coreSession)
         .join(''),
     ).toBe('ABABABABAB')
-    const acl = mob.filter((s) => s.week > 10)
+    const acl = mob.filter((s) => s.week > 10 && s.coreSession)
     expect(acl.every((s) => s.dayOfWeek === 3)).toBe(true)
     expect(
       acl
         .slice(0, 5)
         .map((s) => s.coreSession)
         .join(''),
-    ).toBe('ABABA')
+    ).toBe('BABAB')
     for (let i = 1; i < acl.length; i++) {
       if (acl[i]!.week === acl[i - 1]!.week + 1)
         expect(acl[i]!.coreSession).not.toBe(acl[i - 1]!.coreSession)
@@ -246,25 +255,37 @@ describe('canonical training plan', () => {
     ])
   })
 
-  it('uses LEG-K A on Mondays (goblet squat in weeks 1–2) and LEG-K B on Saturdays', () => {
+  it('starts legs on Dec 17 with goblet LEG-K A and adds LEG-K B from Dec 25', () => {
     const legK = byType('leg').filter((s) => s.week >= 12)
+    expect(legK[0]!.date).toBe('2026-12-17')
     expect(legK.filter((s) => s.templateId === 'leg-k-a-goblet').map((s) => s.id)).toEqual([
-      'w12-mon-leg',
-      'w13-mon-leg',
+      'w13-thu-leg',
+      'w14-mon-leg',
     ])
-    expect(legK.every((s) => (s.dayOfWeek === 1) === s.templateId!.startsWith('leg-k-a'))).toBe(
-      true,
-    )
-    expect(legK.filter((s) => s.templateId === 'leg-k-b').every((s) => s.dayOfWeek === 6)).toBe(
-      true,
-    )
+    expect(legK.find((s) => s.templateId === 'leg-k-b')!.date).toBe('2026-12-25')
+    expect(
+      legK
+        .filter((s) => s.date >= '2027-01-25' && s.templateId === 'leg-k-b')
+        .every((s) => s.dayOfWeek === 6),
+    ).toBe(true)
     for (const s of [...legK, ...byType('bike')])
       expect(s.coachingNote, s.id).toMatch(/Knee routine twice a day/)
   })
 
+  it('has knee-stability sessions logged with the gym form before the championship', () => {
+    const stab = PLANNED_SESSIONS.filter((s) => s.templateId === 'knee-stab')
+    expect(stab.map((s) => s.date)).toEqual([
+      '2026-12-19',
+      '2026-12-23',
+      '2026-12-30',
+      '2027-01-06',
+    ])
+    expect(stab.every((s) => s.type === 'mob' && !s.coreSession)).toBe(true)
+  })
+
   it('gives every ACL run the run-test criteria and the ride-instead note', () => {
     const runs = byType('run').filter((s) => s.date >= ACL_PLAN_FROM)
-    expect(runs.map((s) => s.date).slice(0, 2)).toEqual(['2027-01-08', '2027-01-13'])
+    expect(runs.map((s) => s.date).slice(0, 2)).toEqual(['2027-01-29', '2027-02-05'])
     for (const s of runs) {
       expect(s.run?.returnToRun).toBe(true)
       expect(s.coachingNote).toMatch(/otherwise ride BIKE for the same time/)
@@ -280,15 +301,10 @@ describe('canonical training plan', () => {
     expect(ice).toHaveLength(19)
   })
 
-  it('has only test skates and the championship as ICE after Nov 25', () => {
+  it('has only the championship as planned ICE after Nov 25', () => {
     const ice = byType('ice').filter((s) => s.date >= ACL_PLAN_FROM)
-    expect(ice.filter((s) => s.title.startsWith('Test skate')).map((s) => s.date)).toEqual([
-      '2026-12-13',
-      '2026-12-20',
-      '2027-01-10',
-    ])
-    expect(ice.filter((s) => s.goal === 'IIHF Division IIB')).toHaveLength(7)
-    expect(ice).toHaveLength(10)
+    expect(ice.every((s) => s.goal === 'IIHF Division IIB')).toBe(true)
+    expect(ice).toHaveLength(7)
   })
 
   it('references only known exercises', () => {

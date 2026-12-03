@@ -119,3 +119,54 @@ export function deriveCalendarEvents(
   }
   return events
 }
+
+/** Google Calendar event colorIds, closest match to each session family color. */
+export const GOOGLE_COLOR_ID: Record<string, string> = {
+  // Scoreboard families (2026-11-26): strength navy, cardio amber, ice black, mobility.
+  leg: '9', // Blueberry
+  full: '9',
+  push: '9',
+  pull: '9',
+  bike: '5', // Banana
+  run: '5',
+  long: '5',
+  'run/soc': '5',
+  ice: '8', // Graphite
+  soc: '8',
+  mob: '1', // Lavender
+  race: '11', // Tomato
+}
+
+export interface SyncedEvent {
+  eventId: string
+  date: string
+  summary: string
+  colorId: string
+}
+
+/**
+ * What a sync from `from` must do. Events before `from` are never touched; `all` also
+ * patches unchanged events (description-only changes).
+ */
+export function planCalendarSync(
+  derived: readonly CalendarEventSpec[],
+  synced: Readonly<Record<string, SyncedEvent>>,
+  from: IsoDate,
+  all = false,
+) {
+  const wanted = new Set(derived.map((e) => e.key))
+  const colorOf = (e: CalendarEventSpec) => GOOGLE_COLOR_ID[e.slug] ?? '8'
+  return {
+    toDelete: Object.entries(synced).filter(([key, e]) => e.date >= from && !wanted.has(key)),
+    toCreate: derived.filter((e) => e.date >= from && !synced[e.key]),
+    toPatch: derived.filter((e) => {
+      const old = synced[e.key]
+      return (
+        e.date >= from &&
+        !!old &&
+        (all || old.date !== e.date || old.summary !== e.summary || old.colorId !== colorOf(e))
+      )
+    }),
+    colorOf,
+  }
+}

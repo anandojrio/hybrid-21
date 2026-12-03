@@ -1,6 +1,6 @@
 import syncedCalendar from '../../calendar/google-events.json'
 import { PLANNED_SESSIONS } from '../data/training-plan'
-import { deriveCalendarEvents } from './calendar-events'
+import { deriveCalendarEvents, planCalendarSync } from './calendar-events'
 
 describe('Hybrid21 Google Calendar mapping', () => {
   it('matches the plan exactly: same keys, dates and titles as the synced events', () => {
@@ -45,8 +45,8 @@ describe('calendar event derivation', () => {
     expect(byKey('w02-thu-choice').summary).toBe('RUN · Recovery/Easy 25–30 min or Football')
     expect(byKey('w02-thu-choice').sessionIds).toEqual(['w02-thu-run', 'w02-thu-soc'])
     expect(byKey('w10-fri-bike').summary).toBe('BIKE · Bike 30 min test')
-    expect(byKey('w12-mon-leg').summary).toBe('LEG · Leg Strength — Knee A')
-    expect(byKey('w16-fri-run').summary).toBe('RUN · Walk–jog test 1')
+    expect(byKey('w13-thu-leg').summary).toBe('LEG · Leg Strength — Knee A')
+    expect(byKey('w13-sat-mob').summary).toBe('MOB · Knee Stability + Core')
     expect(byKey('w18-mon-ice').summary).toBe('ICE · Ice Hockey')
     expect(byKey('w18-mon-ice').description.split(/\n/)).toEqual([
       'IIHF Division IIB',
@@ -60,6 +60,41 @@ describe('calendar event derivation', () => {
     const upcoming = deriveCalendarEvents(PLANNED_SESSIONS, { from: '2026-09-29' })
     expect(upcoming[0]).toMatchObject({ key: 'w02-tue-run', date: '2026-09-29' })
     expect(upcoming.every((e) => e.date >= '2026-09-29')).toBe(true)
-    expect(upcoming).toHaveLength(212)
+    expect(upcoming).toHaveLength(209)
+  })
+})
+
+describe('planCalendarSync', () => {
+  const ev = (key: string, date: string, summary = `RUN · ${key}`) => ({
+    key,
+    sessionIds: [key],
+    slug: 'run',
+    date,
+    endDate: date,
+    summary,
+    description: '',
+  })
+  const synced = (date: string, summary: string) => ({
+    eventId: `id-${date}`,
+    date,
+    summary,
+    colorId: '5',
+  })
+
+  it('never touches the past, creates new keys, deletes dropped ones, patches changes', () => {
+    const derived = [ev('keep', '2026-12-05'), ev('moved', '2026-12-07'), ev('new', '2026-12-08')]
+    const plan = planCalendarSync(
+      derived,
+      {
+        past: synced('2026-12-01', 'RUN · past'),
+        keep: synced('2026-12-05', 'RUN · keep'),
+        moved: synced('2026-12-06', 'RUN · moved'),
+        gone: synced('2026-12-09', 'RUN · gone'),
+      },
+      '2026-12-04',
+    )
+    expect(plan.toDelete.map(([k]) => k)).toEqual(['gone'])
+    expect(plan.toCreate.map((e) => e.key)).toEqual(['new'])
+    expect(plan.toPatch.map((e) => e.key)).toEqual(['moved'])
   })
 })

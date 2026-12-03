@@ -34,3 +34,5 @@ calendar/events-plan.json
 
 # Third-party HIG reference (cloned docs, not part of the app)
 .claude/skills/apple-design/
+
+secrets/

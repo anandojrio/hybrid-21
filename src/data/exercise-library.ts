@@ -214,6 +214,66 @@ export const EXERCISE_LIBRARY: Record<string, LibraryContent> = {
     mistakes: ['Slamming the weights', 'Leaning back to cheat'],
     kneeWhy: GLUTES,
   },
+  // STAB (knee stability)
+  'single-leg-balance': {
+    purpose: 'Train the muscles around the knee to react and keep it steady on one leg.',
+    setup: 'Stand on the injured leg, knee soft, hips level; a wall within reach.',
+    cues: [
+      'Knee stays over the middle toes',
+      'Progress only when 45 s feels easy: firm floor, foam pad, eyes closed, catching a ball',
+      'Log total hold time across sides',
+    ],
+    mistakes: [
+      'Locking the knee straight',
+      'Hip dropping on the free side',
+      'Progressing too early',
+    ],
+    kneeWhy:
+      'Neuromuscular training is the core of the Delaware-Oslo programme that every injured athlete completes before choosing surgery or not.',
+  },
+  'lateral-band-walk': {
+    purpose: 'Strengthen the side-hip muscles that stop the knee caving in.',
+    setup: 'Mini band above the knees or at the ankles, half-squat stance.',
+    cues: ['Stay low and tall', 'Small steps, feet never touch', 'Log total steps'],
+    mistakes: ['Knees caving in', 'Rocking the trunk', 'Band too heavy to keep form'],
+    kneeWhy: GLUTES,
+  },
+  'single-leg-rdl': {
+    purpose: 'Hamstring and glute strength with single-leg balance.',
+    setup: 'Stand on one leg, knee slightly bent; bodyweight first, then a dumbbell.',
+    cues: ['Hinge at the hip, back long', 'Hips stay square to the floor', 'Stand up slowly'],
+    mistakes: ['Rounding the back', 'Opening the hip', 'Knee drifting inward'],
+    kneeWhy: HAMSTRINGS,
+  },
+  'copenhagen-plank': {
+    purpose: 'Adductor strength for skating stride and lateral control.',
+    setup: 'Side plank with the top knee on a bench; bottom leg free.',
+    cues: ['Body in one straight line', 'Lift through the top leg', 'Log total hold time'],
+    mistakes: ['Hips sagging', 'Using the long lever (foot on the bench)'],
+  },
+  'split-squat-iso': {
+    purpose: 'Build quad strength at a fixed angle where the knee feels safe.',
+    setup: 'Split stance, lower to a pain-free depth and hold.',
+    cues: ['Front knee over the middle toes', 'Weight on the front foot', 'Breathe steadily'],
+    mistakes: ['Going deeper than pain-free', 'Knee caving in'],
+    kneeWhy:
+      'Isometric holds load the quads without movement at the end of the range, where the ACL is strained most.',
+  },
+  'perturbation-training': {
+    purpose: 'Teach the knee muscles to react to sudden pushes and wobbles.',
+    setup: 'On a rocker or roller board, or on the floor while a partner gives light pushes.',
+    cues: ['Stay balanced, knee soft', 'Start slow and predictable', 'Stop if the knee gives way'],
+    mistakes: ['Pushes too hard too early', 'Training without the physiotherapist’s OK'],
+    kneeWhy:
+      'Adding perturbation training to standard rehab reduced giving-way episodes in ACL-deficient athletes (Fitzgerald 2000).',
+  },
+  'drop-landing': {
+    purpose: 'Learn to absorb landings with the knee steady before any hopping.',
+    setup: 'Step off a low box, land on both feet and freeze for 2 s.',
+    cues: ['Land softly through the whole foot', 'Knees over the toes', 'Hips back, chest up'],
+    mistakes: ['Knees caving in', 'Stiff, loud landings', 'Turning on landing'],
+    kneeWhy: GLUTES,
+  },
   'bodyweight-box-squat': {
     purpose: 'Rehearse the squat to a set depth before loading.',
     setup: 'Box behind you at the height you will squat to.',
