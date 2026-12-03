@@ -16,7 +16,7 @@ export default mergeConfig(
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}'],
+      include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
       env: { TZ: 'Europe/Belgrade' },
       // Full-app journeys type into many fields; allow for a loaded CI machine.
       testTimeout: 30_000,

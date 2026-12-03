@@ -52,6 +52,8 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
   return json.access_token
 }
 
+export type CalendarClient = ReturnType<typeof createCalendarClient>
+
 export function createCalendarClient(sa: ServiceAccount, calendarId: string) {
   const base = `${API}/calendars/${encodeURIComponent(calendarId)}/events`
   async function call(method: string, path: string, body?: unknown) {
@@ -63,16 +65,21 @@ export function createCalendarClient(sa: ServiceAccount, calendarId: string) {
       },
       body: body ? JSON.stringify(body) : undefined,
     })
-    // An event that is already gone counts as deleted.
-    if (method === 'DELETE' && (res.status === 404 || res.status === 410)) return undefined
+    // An event that is already gone: a delete is done, a patch reports "not found".
+    if ((method === 'DELETE' || method === 'PATCH') && (res.status === 404 || res.status === 410))
+      return null
     if (!res.ok)
       throw new Error(`Google Calendar ${method} failed (${res.status}): ${await res.text()}`)
-    return res.status === 204 ? undefined : ((await res.json()) as { id: string })
+    return res.status === 204 ? undefined : ((await res.json()) as { id?: string })
   }
   return {
-    insert: async (event: CalendarEventBody) => (await call('POST', '', event))!.id,
-    patch: async (eventId: string, event: Partial<CalendarEventBody>) => {
-      await call('PATCH', `/${encodeURIComponent(eventId)}`, event)
+    insert: async (event: CalendarEventBody) => (await call('POST', '', event))!.id!,
+    /** False when the event no longer exists (e.g. deleted by hand in Google Calendar). */
+    patch: async (eventId: string, event: Partial<CalendarEventBody>) =>
+      (await call('PATCH', `/${encodeURIComponent(eventId)}`, event)) !== null,
+    /** Throws unless the calendar is reachable with write-capable credentials. */
+    ping: async () => {
+      await call('GET', '?maxResults=1')
     },
     remove: async (eventId: string) => {
       await call('DELETE', `/${encodeURIComponent(eventId)}`)

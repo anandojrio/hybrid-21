@@ -78,9 +78,11 @@ try {
       reminders: { useDefault: false, overrides: [] },
     }
     const existing = mapping.events[e.key]
-    const eventId = existing
-      ? (await calendar.patch(existing.eventId, body), existing.eventId)
-      : await calendar.insert(body)
+    // Recreate events that were deleted by hand in Google Calendar.
+    const eventId =
+      existing && (await calendar.patch(existing.eventId, body))
+        ? existing.eventId
+        : await calendar.insert(body)
     mapping.events[e.key] = { eventId, date: e.date, summary: e.summary, colorId }
   }
 } finally {

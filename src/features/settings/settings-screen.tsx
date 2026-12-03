@@ -34,6 +34,7 @@ import { useBackupStatus } from '@/hooks/use-backup-status'
 import { BACKUP_REMINDER_DAYS } from '@/lib/backup-reminder'
 import { formatIsoDate } from '@/lib/dates'
 import { saveFiles } from '@/lib/save-files'
+import { CalendarSyncSettings } from './calendar-sync-settings'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -230,6 +231,8 @@ export default function SettingsScreen() {
           onClick={busy ? undefined : () => void exportCsv()}
         />
       </ListGroup>
+
+      <CalendarSyncSettings />
 
       <ListGroup
         title="Animations"
