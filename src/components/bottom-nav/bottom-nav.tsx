@@ -21,8 +21,9 @@ const SPRING = { type: 'spring', stiffness: 520, damping: 34, mass: 0.8 } as con
 
 /**
  * Blend A floating glass bar: navy at 80 % with a 16px blur (opaque under Reduce
- * Transparency, see tokens.css). The active tab is an amber circle that slides to the tapped
- * icon. Labels stay available to assistive technology through aria-label and aria-current.
+ * Transparency, see tokens.css). The active tab is an amber pill with its label that slides to
+ * the tapped tab (2026-12-03: labels on the active tab only, the HIG's icon-only concern);
+ * the other tabs stay icon-only with aria-label.
  */
 export function BottomNav({ items, activeKey, onSelect, className }: BottomNavProps) {
   const reduceMotion = useReduceMotion()
@@ -41,7 +42,12 @@ export function BottomNav({ items, activeKey, onSelect, className }: BottomNavPr
           const active = item.key === activeKey
           const Icon = item.icon
           return (
-            <li key={item.key} className="flex items-center justify-center">
+            <motion.li
+              key={item.key}
+              layout={!reduceMotion}
+              transition={SPRING}
+              className="flex items-center justify-center"
+            >
               <a
                 href={item.href}
                 aria-label={item.label}
@@ -51,8 +57,8 @@ export function BottomNav({ items, activeKey, onSelect, className }: BottomNavPr
                   onSelect(item.key, item.href)
                 }}
                 className={cn(
-                  'focus-visible:outline-amber relative grid size-11 place-items-center rounded-full transition-colors duration-200',
-                  active ? 'text-black' : 'text-white',
+                  'focus-visible:outline-amber relative flex h-11 min-w-11 items-center justify-center rounded-full transition-colors duration-200',
+                  active ? 'gap-1.5 px-3.5 text-black' : 'text-white',
                 )}
               >
                 {active ? (
@@ -72,8 +78,19 @@ export function BottomNav({ items, activeKey, onSelect, className }: BottomNavPr
                 >
                   <Icon aria-hidden className="size-5" strokeWidth={2} />
                 </motion.span>
+                {active ? (
+                  <motion.span
+                    aria-hidden
+                    initial={reduceMotion ? false : { opacity: 0, x: -4 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: reduceMotion ? 0 : 0.12 }}
+                    className="relative text-[14px] font-semibold"
+                  >
+                    {item.label}
+                  </motion.span>
+                ) : null}
               </a>
-            </li>
+            </motion.li>
           )
         })}
       </ul>

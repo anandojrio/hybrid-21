@@ -1,3 +1,4 @@
+import { History } from 'lucide-react'
 import { useState } from 'react'
 import { useLogs } from '@/app/logs-store'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -49,7 +50,7 @@ function EditorBody({
   onClose,
   kinds,
 }: Required<Omit<AgendaEditorProps, 'draft'>> & { draft: AgendaDraft }) {
-  const { saveAgenda, removeAgenda } = useLogs()
+  const { saveAgenda, removeAgenda, agenda } = useLogs()
   const existing = 'id' in draft ? draft : undefined
   const [kind, setKind] = useState<AgendaKind>(draft.kind ?? kinds[0]!)
   const [date, setDate] = useState(draft.date ?? '')
@@ -63,6 +64,19 @@ function EditorBody({
   const meta = AGENDA_META[kind]
   const Icon = meta.icon
   const reminder = kind === 'reminder'
+
+  // The last physio or game of the same kind, offered as a one-tap time and length.
+  const last = existing
+    ? undefined
+    : agenda
+        .filter((a) => a.kind === kind && a.kind !== 'reminder' && a.time)
+        .sort(
+          (a, b) =>
+            (b.date ?? '').localeCompare(a.date ?? '') || b.updatedAt.localeCompare(a.updatedAt),
+        )[0]
+  const lastLabel = last?.time
+    ? `${last.time} · ${formatHours(last.durationMin ?? meta.defaultDuration ?? 60)}`
+    : undefined
 
   const changeKind = (next: AgendaKind) => {
     setKind(next)
@@ -180,6 +194,20 @@ function EditorBody({
             )}
           </Field>
         ) : null}
+        {last && lastLabel && !(time === last.time && duration === last.durationMin) ? (
+          <button
+            type="button"
+            onClick={() => {
+              setTime(last.time!)
+              if (last.durationMin) setDuration(last.durationMin)
+              setErrors({})
+            }}
+            className="press border-navy text-navy flex min-h-11 items-center gap-2 self-start rounded-full border-2 px-4 text-[15px] font-semibold"
+          >
+            <History aria-hidden className="size-4" strokeWidth={2.5} />
+            Same as last time · {lastLabel}
+          </button>
+        ) : null}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Date" unit={reminder ? 'optional' : undefined} error={errors.date}>
             {({ inputId, describedBy }) => (
@@ -212,7 +240,7 @@ function EditorBody({
             value={String(duration)}
             options={meta.durations.map((m) => ({
               value: String(m),
-              label: m % 60 ? `${Math.floor(m / 60)}½ h` : `${m / 60} h`,
+              label: formatHours(m),
             }))}
             onChange={(v) => setDuration(Number(v))}
           />
@@ -256,4 +284,9 @@ function EditorBody({
       </div>
     </>
   )
+}
+
+/** `1½ h`, `3 h`: the duration labels used in the editor. */
+function formatHours(minutes: number) {
+  return minutes % 60 ? `${Math.floor(minutes / 60)}½ h` : `${minutes / 60} h`
 }

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Moon, Whistle } from 'lucide-react'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
+import { useId } from 'react'
 import { useReduceMotion } from '@/app/motion-preference'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
@@ -57,6 +58,8 @@ export function WeekStrip({
   className,
 }: WeekStripProps) {
   const reduceMotion = useReduceMotion()
+  // Per strip, so the selection never flies between two screens during a transition.
+  const selectionId = useId()
   const weekKey = days[0]?.date ?? 'empty'
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
@@ -118,6 +121,8 @@ export function WeekStrip({
                 selected={day.date === selectedDate}
                 isToday={day.date === today}
                 label={dayAccessibleLabel(day, today)}
+                selectionId={selectionId}
+                reduceMotion={reduceMotion}
                 onSelect={() => onSelectDate(day.date)}
               />
             ))}
@@ -134,9 +139,19 @@ interface DayPillProps {
   isToday: boolean
   label: string
   onSelect: () => void
+  selectionId: string
+  reduceMotion: boolean
 }
 
-function DayPill({ day, selected, isToday, label, onSelect }: DayPillProps) {
+function DayPill({
+  day,
+  selected,
+  isToday,
+  label,
+  onSelect,
+  selectionId,
+  reduceMotion,
+}: DayPillProps) {
   const shown = day.sessions.slice(0, day.game ? MAX_ICONS - 1 : MAX_ICONS)
   const cellColor = selected ? 'var(--navy)' : 'var(--surface)'
   return (
@@ -148,16 +163,29 @@ function DayPill({ day, selected, isToday, label, onSelect }: DayPillProps) {
         aria-label={label}
         aria-pressed={selected}
         className={cn(
-          'flex w-full min-w-11 flex-col items-center gap-[3px] rounded-(--radius-cell) pt-1.5 pb-[7px] text-[11px] transition-colors duration-(--dur-fast)',
-          selected ? 'bg-navy text-white' : 'bg-surface text-ink',
+          'bg-surface relative flex w-full min-w-11 flex-col items-center gap-[3px] rounded-(--radius-cell) pt-1.5 pb-[7px] text-[11px] transition-colors duration-(--dur-base)',
+          selected ? 'text-white' : 'text-ink',
         )}
         style={isToday && !selected ? { boxShadow: 'inset 0 0 0 2.5px var(--red)' } : undefined}
       >
-        <span aria-hidden>{formatIsoDate(day.date, 'EEEEE')}</span>
-        <b className="tabular text-[15px] leading-tight" aria-hidden>
+        {/* The navy selection slides to the tapped day. */}
+        {selected ? (
+          <motion.span
+            aria-hidden
+            layoutId={selectionId}
+            transition={
+              reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }
+            }
+            className="bg-navy absolute inset-0 rounded-(--radius-cell)"
+          />
+        ) : null}
+        <span aria-hidden className="relative">
+          {formatIsoDate(day.date, 'EEEEE')}
+        </span>
+        <b className="tabular relative text-[15px] leading-tight" aria-hidden>
           {formatIsoDate(day.date, 'd')}
         </b>
-        <span className="flex h-[26px] items-center justify-center" aria-hidden>
+        <span className="relative flex h-[26px] items-center justify-center" aria-hidden>
           {day.game ? (
             <span
               data-game-tile
@@ -180,7 +208,7 @@ function DayPill({ day, selected, isToday, label, onSelect }: DayPillProps) {
             ))
           )}
         </span>
-        <span className="flex h-3.5 items-center" aria-hidden>
+        <span className="relative flex h-3.5 items-center" aria-hidden>
           {day.status ? <StatusMarker status={day.status} variant="dot" /> : null}
         </span>
       </button>

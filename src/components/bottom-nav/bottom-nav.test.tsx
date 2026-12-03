@@ -12,7 +12,7 @@ const items = [
 ]
 
 describe('BottomNav', () => {
-  it('shows five icon-only destinations with accessible names', () => {
+  it('shows five destinations with accessible names, the active one labeled', () => {
     render(<BottomNav items={items} activeKey="plan" onSelect={() => undefined} />)
     const nav = screen.getByRole('navigation', { name: 'Main' })
     const links = screen.getAllByRole('link')
@@ -24,7 +24,8 @@ describe('BottomNav', () => {
       'Stats',
       'Library',
     ])
-    expect(links.every((l) => l.textContent === '')).toBe(true)
+    // Only the active tab shows its label; the rest are icon-only.
+    expect(links.map((l) => l.textContent)).toEqual(['', 'Plan', '', '', ''])
     expect(screen.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current')
   })

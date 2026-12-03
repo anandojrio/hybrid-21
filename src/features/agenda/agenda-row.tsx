@@ -1,4 +1,5 @@
-import { Check, CloudOff } from 'lucide-react'
+import { Check, CloudOff, Trash2 } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useRef } from 'react'
 import { cn } from 'cn'
 import type { AgendaItem } from '@/domain/types'
@@ -15,14 +16,28 @@ interface AgendaRowProps {
   onToggle?: (item: AgendaItem) => void
   /** Show the date in the caption (Notes screen). */
   showDate?: boolean
+  /** Notes: swipe left to delete (swipe right ticks done when onToggle is set). */
+  onDelete?: (item: AgendaItem) => void
+  /** Day timeline: the time leads the row instead of trailing it. */
+  timeline?: boolean
 }
 
 /** Option-1 row: family tile, text, time or check circle; a cloud marks unsynced items. */
 // GSAP tweens colors only from literal values, not CSS variables (tokens.css --amber, --navy).
+const SWIPE_PX = 90
 const AMBER = '#FFB001'
 const NAVY = '#1A2D72'
 
-export function AgendaRow({ item, onEdit, onToggle, showDate = false }: AgendaRowProps) {
+export function AgendaRow({
+  item,
+  onEdit,
+  onToggle,
+  showDate = false,
+  timeline = false,
+  onDelete,
+}: AgendaRowProps) {
+  const dragged = useRef(false)
+  const swipe = !!onDelete
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReduceMotion()
 
@@ -98,70 +113,113 @@ export function AgendaRow({ item, onEdit, onToggle, showDate = false }: AgendaRo
     .join(' · ')
 
   return (
-    <div
-      ref={ref}
-      data-agenda-row={item.id}
-      className="relative flex min-h-11 items-center overflow-hidden"
-    >
-      <span
-        aria-hidden
-        data-sweep
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 opacity-0"
-        style={{ background: 'linear-gradient(90deg, var(--amber), var(--navy))' }}
-      />
-      <button
-        type="button"
-        onClick={() => onEdit(item)}
-        className="press flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-2 pl-3.5 text-left text-[15px]"
+    <div ref={ref} data-agenda-row={item.id} className="relative min-h-11 overflow-hidden">
+      {swipe ? (
+        <div aria-hidden className="absolute inset-0 flex text-[15px] font-semibold text-white">
+          <span className="bg-navy flex flex-1 items-center gap-2 pl-4">
+            <Check className="size-5" strokeWidth={2.5} />
+            {item.done ? 'Undo' : 'Done'}
+          </span>
+          <span className="flex flex-1 items-center justify-end gap-2 bg-black pr-4">
+            Delete
+            <Trash2 className="size-5" strokeWidth={2.25} />
+          </span>
+        </div>
+      ) : null}
+      <motion.div
+        drag={swipe ? 'x' : false}
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.7}
+        dragDirectionLock
+        onDragStart={() => {
+          dragged.current = true
+        }}
+        onDragEnd={(_, info) => {
+          if (info.offset.x > SWIPE_PX && onToggle) onToggle(item)
+          else if (info.offset.x < -SWIPE_PX) onDelete?.(item)
+          setTimeout(() => (dragged.current = false), 50)
+        }}
+        className="bg-surface relative flex min-h-11 touch-pan-y items-center"
       >
         <span
           aria-hidden
-          className="flex size-[26px] shrink-0 items-center justify-center rounded-md"
-          style={meta.style}
-        >
-          <Icon className="size-4" strokeWidth={2.25} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className={cn('text-ink truncate', item.done && 'text-ink-muted line-through')}
-            data-agenda-title
-          >
-            {title}
-          </span>
-          {caption ? <span className="text-ink-muted truncate text-[13px]">{caption}</span> : null}
-        </span>
-        {item.syncState === 'pending' ? (
-          <CloudOff
-            aria-label="Not in Google Calendar yet"
-            className="text-ink-muted size-4 shrink-0"
-          />
-        ) : null}
-        {!reminder && time ? (
-          <span className="font-numeral text-navy shrink-0 text-[26px] leading-none">{time}</span>
-        ) : null}
-      </button>
-      {reminder && onToggle ? (
+          data-sweep
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 opacity-0"
+          style={{ background: 'linear-gradient(90deg, var(--amber), var(--navy))' }}
+        />
         <button
           type="button"
-          role="checkbox"
-          aria-checked={!!item.done}
-          aria-label={`Done: ${item.title}`}
-          onClick={() => onToggle(item)}
-          className="flex size-11 shrink-0 items-center justify-center"
+          onClick={() => !dragged.current && onEdit(item)}
+          className="press flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-2 pl-3.5 text-left text-[15px]"
         >
+          {timeline ? <TimeCell start={item.time} end={time?.split('–')[1]} /> : null}
           <span
-            data-check
-            className={cn(
-              'border-navy flex size-[22px] items-center justify-center rounded-full border-2',
-              item.done && 'bg-navy',
-            )}
+            aria-hidden
+            className="flex size-[26px] shrink-0 items-center justify-center rounded-md"
+            style={meta.style}
           >
-            {item.done ? (
-              <Check aria-hidden className="size-3.5 text-white" strokeWidth={3} />
+            <Icon className="size-4" strokeWidth={2.25} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span
+              className={cn('text-ink truncate', item.done && 'text-ink-muted line-through')}
+              data-agenda-title
+            >
+              {title}
+            </span>
+            {caption ? (
+              <span className="text-ink-muted truncate text-[13px]">{caption}</span>
             ) : null}
           </span>
+          {item.syncState === 'pending' ? (
+            <CloudOff
+              aria-label="Not in Google Calendar yet"
+              className="text-ink-muted size-4 shrink-0"
+            />
+          ) : null}
+          {!reminder && time && !timeline ? (
+            <span className="font-numeral text-navy shrink-0 text-[26px] leading-none">{time}</span>
+          ) : null}
         </button>
-      ) : null}
+        {reminder && onToggle ? (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={!!item.done}
+            aria-label={`Done: ${item.title}`}
+            onClick={() => !dragged.current && onToggle(item)}
+            className="flex size-11 shrink-0 items-center justify-center"
+          >
+            <span
+              data-check
+              className={cn(
+                'border-navy flex size-[22px] items-center justify-center rounded-full border-2',
+                item.done && 'bg-navy',
+              )}
+            >
+              {item.done ? (
+                <Check aria-hidden className="size-3.5 text-white" strokeWidth={3} />
+              ) : null}
+            </span>
+          </button>
+        ) : null}
+      </motion.div>
     </div>
+  )
+}
+
+/** Timeline column: start time in League Gothic, end time small; "Any time" when untimed. */
+export function TimeCell({ start, end }: { start?: string; end?: string }) {
+  return (
+    <span className="flex w-12 shrink-0 flex-col leading-none">
+      {start ? (
+        <>
+          <span className="font-numeral text-navy text-[22px]">{start}</span>
+          {end ? <span className="text-ink-muted tabular mt-0.5 text-[12px]">{end}</span> : null}
+        </>
+      ) : (
+        <span className="text-ink-muted text-[12px] leading-tight font-medium">Any time</span>
+      )}
+    </span>
   )
 }

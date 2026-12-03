@@ -135,9 +135,16 @@ describe('Gym locker', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows the week progress in the hero stripe and the day as a timeline', async () => {
+    renderAt('/', new Date(2026, 11, 1, 7, 0))
+    const bar = await screen.findByRole('progressbar', { name: 'This week' })
+    expect(bar.getAttribute('aria-valuetext')).toMatch(/^\d+ of \d+ sessions done this week$/)
+    expect(screen.getByRole('heading', { name: 'Your day' })).toBeInTheDocument()
+  })
+
   it('is not shown on a day without gym work', async () => {
     renderAt('/', new Date(2026, 11, 1, 7, 0))
-    expect(await screen.findByText('Bike 30 min')).toBeInTheDocument()
+    expect((await screen.findAllByText('Bike 30 min')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /Gym locker/ })).not.toBeInTheDocument()
   })
 })

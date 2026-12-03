@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useOpenSession } from '@/app/session-transition'
 import { Link, useSearchParams } from 'react-router'
 import { cn } from 'cn'
+import { Button } from '@/components/ui/button'
 import { useLogs } from '@/app/logs-store'
 import { ScreenHeader } from '@/components/screen-header'
 import { SessionTypeBadge } from '@/components/session-type-badge'
@@ -85,6 +86,17 @@ export default function HistoryScreen() {
               ? 'Completed, modified and skipped sessions appear here.'
               : 'Try another filter.'}
           </p>
+          <div className="mt-4 flex justify-center">
+            {logs.length === 0 ? (
+              <Button asChild>
+                <Link to="/">Go to Today</Link>
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={() => setParams({}, { replace: true })}>
+                Show all
+              </Button>
+            )}
+          </div>
         </div>
       ) : (
         weeks.map((w) => (

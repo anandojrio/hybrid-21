@@ -15,7 +15,8 @@ import { ChoiceCard } from '@/features/sessions/session-card'
 import { WeekStrip } from '@/components/week-strip'
 import { weekStripDays } from '@/features/sessions/week-days'
 import { gameAdjustment, gameDates } from '@/lib/game-day'
-import { DayAgenda } from '@/features/agenda/day-agenda'
+import { DayTimeline } from '@/features/agenda/day-timeline'
+import { GameDayChecklist } from '@/features/agenda/game-day-checklist'
 import { dayAgenda } from '@/features/agenda/agenda-meta'
 import { useLogs } from '@/app/logs-store'
 import { TodaySession } from './today-session'
@@ -38,6 +39,12 @@ export default function TodayScreen() {
   const visible = getVisibleSessionsForDate(today)
   const weekStart = startOfIsoWeek(today)
   const days = weekStripDays(weekStart, logs, games)
+  const weekSessions = days.flatMap((d) => d.sessions)
+  const progress = {
+    done: weekSessions.filter((s) => s.status === 'completed' || s.status === 'modified').length,
+    total: weekSessions.length,
+  }
+  const game = todayAgenda.find((a) => a.kind === 'game')
 
   const beforePlan = compareIsoDates(today, PLAN_START) < 0
   const afterPlan = compareIsoDates(today, PLAN_END) > 0
@@ -47,11 +54,12 @@ export default function TodayScreen() {
       <ScreenHeader
         title={
           games.has(today)
-            ? 'Game day'
+            ? `Game day${game?.time ? ` · ${game.time}` : ''}`
             : (visible.find((s) => gameAdjustment(s, games)?.kind !== 'replaced')?.title ??
               (todayAgenda.some((a) => a.kind === 'physio') ? 'Physio' : 'Rest day'))
         }
         brand
+        progress={progress}
         srPrefix="Today"
         subtitle={`${formatIsoDate(today, 'EEEE d MMM')}${week ? ` · ${week.focus}` : ''}`}
       />
@@ -80,7 +88,8 @@ export default function TodayScreen() {
               today={today}
               onSelectDate={(date) => navigate(`/plan?day=${date}`)}
             />
-            <DayAgenda date={today} />
+            <DayTimeline date={today} sessions={visible} />
+            {games.has(today) ? <GameDayChecklist date={today} /> : null}
             {visible.length === 0 && todayAgenda.length === 0 ? (
               <ListGroup>
                 <ListRow title="Rest day" subtitle="No planned sessions today." />

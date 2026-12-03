@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
+import { useRef } from 'react'
 import { cn } from 'cn'
+import { useCountUp } from '@/lib/motion'
 import { splitNumber } from '@/lib/number-format'
 
 const TONES = {
@@ -33,6 +35,8 @@ export function KpiTile({
 }: KpiTileProps) {
   const parts =
     typeof value === 'number' ? splitNumber(value, decimals) : { whole: value, fraction: '' }
+  const wholeRef = useRef<HTMLSpanElement>(null)
+  useCountUp(wholeRef, value === null ? undefined : String(parts.whole))
   const accessibleValue =
     value === null ? emptyText : `${parts.whole}${parts.fraction}${unit ? ` ${unit}` : ''}`
 
@@ -56,7 +60,9 @@ export function KpiTile({
         </span>
       ) : (
         <span className="font-numeral flex items-baseline" aria-hidden>
-          <span className="text-5xl leading-none">{parts.whole}</span>
+          <span ref={wholeRef} className="text-5xl leading-none">
+            {parts.whole}
+          </span>
           {parts.fraction ? <span className="text-2xl leading-none">{parts.fraction}</span> : null}
           {unit ? <span className="ml-1 text-base font-medium opacity-80">{unit}</span> : null}
         </span>
