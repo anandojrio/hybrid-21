@@ -11,6 +11,7 @@ import { isOneTap } from './session-content'
 import { SkipPopover } from './skip-popover'
 import { useSessionMutations } from './use-session-mutations'
 import { useSessionState } from './use-session-state'
+import { useGameAdjustment } from '@/features/agenda/game-note'
 
 interface SessionActionsProps {
   session: PlannedSession
@@ -37,6 +38,7 @@ export function SessionActions({
   showViewResult = true,
 }: SessionActionsProps) {
   const state = useSessionState(session)
+  const adjustment = useGameAdjustment(session)
   const { completeSimple, skip, removeLog } = useSessionMutations()
   const [error, setError] = useState<string | undefined>()
 
@@ -50,6 +52,10 @@ export function SessionActions({
   }
 
   if (compareIsoDates(session.date, today) > 0) return <FutureNotice date={session.date} />
+
+  if (adjustment?.kind === 'replaced' && !state.log) {
+    return <p className="text-ink-muted text-sm font-medium">Replaced by the game.</p>
+  }
 
   if (state.replacedBy) {
     return (

@@ -366,6 +366,30 @@ export interface BikeLog extends LogBase {
 export type SessionLog = SkipLog | SimpleLog | GymLog | RunLog | BikeLog | MobilityLog
 
 /** Gym locker number for one day; shown on Today until the day ends. */
+/** Physio appointment, refereed game or reminder: owner-made, timed, synced to Google. */
+export type AgendaKind = 'physio' | 'game' | 'reminder'
+
+export interface AgendaItem {
+  id: string
+  kind: AgendaKind
+  /** Reminders may have no date (a plain note). */
+  date?: IsoDate
+  /** `HH:MM`, local time. Required for physio and games. */
+  time?: string
+  /** Physio and games only. */
+  durationMin?: number
+  /** Reminder text, or an optional note for physio and games (e.g. the teams). */
+  title: string
+  done?: boolean
+  createdAt: IsoDateTime
+  updatedAt: IsoDateTime
+  /** Google Calendar bookkeeping; `pending` until the change reached the calendar. */
+  calendarEventId?: string
+  syncState?: 'pending' | 'synced'
+  /** Tombstone kept until the calendar event is deleted. */
+  deleted?: boolean
+}
+
 export interface GymLocker {
   date: IsoDate
   /** Up to 4 digits, kept as typed (leading zeros matter). */

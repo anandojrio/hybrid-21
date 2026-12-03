@@ -1,5 +1,6 @@
 import { HybridDatabase, openDatabase } from './database'
 import {
+  DexieAgendaRepository,
   DexieBackupRepository,
   DexieCheckInRepository,
   DexieLockerRepository,
@@ -7,6 +8,7 @@ import {
   DexieSettingsRepository,
 } from './repositories/dexie-repositories'
 import type {
+  AgendaRepository,
   BackupRepository,
   CheckInRepository,
   LockerRepository,
@@ -18,6 +20,7 @@ export interface Repositories {
   sessionLogs: SessionLogRepository
   checkIns: CheckInRepository
   lockers: LockerRepository
+  agenda: AgendaRepository
   settings: SettingsRepository
   backup: BackupRepository
 }
@@ -27,6 +30,7 @@ export function createRepositories(db: HybridDatabase): Repositories {
     sessionLogs: new DexieSessionLogRepository(db),
     checkIns: new DexieCheckInRepository(db),
     lockers: new DexieLockerRepository(db),
+    agenda: new DexieAgendaRepository(db),
     settings: new DexieSettingsRepository(db),
     backup: new DexieBackupRepository(db),
   }

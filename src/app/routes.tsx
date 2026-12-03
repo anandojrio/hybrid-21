@@ -11,6 +11,7 @@ const screens = {
   settings: () => import('@/features/settings/settings-screen'),
   session: () => import('@/features/sessions/session-detail-screen'),
   exercise: () => import('@/features/library/exercise-detail-screen'),
+  notes: () => import('@/features/agenda/notes-screen'),
 }
 
 /** Loads every screen in the background so switching tabs never waits on a chunk. */
@@ -26,6 +27,7 @@ const LibraryScreen = lazy(screens.library)
 const SettingsScreen = lazy(screens.settings)
 const SessionDetailScreen = lazy(screens.session)
 const ExerciseDetailScreen = lazy(screens.exercise)
+const NotesScreen = lazy(screens.notes)
 const DesignShowcase = import.meta.env.DEV
   ? lazy(() => import('@/features/design/design-showcase'))
   : null
@@ -43,6 +45,7 @@ export const routes: RouteObject[] = [
       { path: 'library', element: suspend(<LibraryScreen />) },
       { path: 'library/:exerciseId', element: suspend(<ExerciseDetailScreen />) },
       { path: 'settings', element: suspend(<SettingsScreen />) },
+      { path: 'notes', element: suspend(<NotesScreen />) },
       { path: 'session/:sessionId', element: suspend(<SessionDetailScreen />) },
     ],
   },

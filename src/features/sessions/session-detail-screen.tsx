@@ -22,6 +22,7 @@ import { ChoiceActions, SessionActions } from './session-actions'
 import { hasGymSession, sessionDurationRange, sessionSections } from './session-content'
 import { SectionBlock } from './session-sections'
 import { useSessionState } from './use-session-state'
+import { GameNote, useGameAdjustment } from '@/features/agenda/game-note'
 
 /** Full session details on a screen themed in the session type color. */
 export default function SessionDetailScreen() {
@@ -37,6 +38,7 @@ function SessionDetail({ session }: { session: PlannedSession }) {
   const today = useToday()
   const { logs } = useLogs()
   const state = useSessionState(session)
+  const adjustment = useGameAdjustment(session)
   const [formSession, setFormSession] = useState<PlannedSession | null>(null)
   const meta = SESSION_TYPE_META[session.type]
   const Icon = meta.icon
@@ -125,6 +127,7 @@ function SessionDetail({ session }: { session: PlannedSession }) {
 
       <div className="bg-page -mt-5 flex flex-col gap-6 rounded-t-[28px] px-4 pt-6">
         <div className="flex flex-col gap-2">
+          <GameNote adjustment={adjustment} />
           {session.choiceGroupId ? (
             <ChoiceActions
               choiceGroupId={session.choiceGroupId}

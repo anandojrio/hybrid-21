@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import { useOpenSession } from '@/app/session-transition'
 import { SessionTypeBadge } from '@/components/session-type-badge'
@@ -15,6 +16,9 @@ import {
   sessionSections,
 } from '@/features/sessions/session-content'
 import { useSessionState } from '@/features/sessions/use-session-state'
+import { GameNote, useGameAdjustment } from '@/features/agenda/game-note'
+import { cn } from 'cn'
+import { useCountUp } from '@/lib/motion'
 
 const span = (r: Range) => (r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`)
 
@@ -85,19 +89,28 @@ export function TodaySession({ session, today, onLog }: TodaySessionProps) {
   const figures = blockFigures(session)
   const list = rows(session)
   const gym = hasGymSession([session])
+  const adjustment = useGameAdjustment(session)
+  const replaced = adjustment?.kind === 'replaced'
+  const bigRef = useRef<HTMLSpanElement>(null)
+  useCountUp(bigRef, figures.big)
 
   return (
     <article
       aria-label={`${SESSION_TYPE_META[session.type].slug} ${session.title}`}
       className="flex flex-col gap-2.5"
     >
+      <GameNote adjustment={adjustment} />
       <Link
         to={`/session/${session.id}`}
         onClick={(e) => {
           e.preventDefault()
           openSession(session, e)
         }}
-        className="bg-amber flex flex-col gap-2 rounded-(--radius-block) px-[18px] py-3.5 text-black"
+        data-replaced={replaced || undefined}
+        className={cn(
+          'bg-amber flex flex-col gap-2 rounded-(--radius-block) px-[18px] py-3.5 text-black transition-[opacity,filter] duration-500',
+          replaced && 'opacity-45 grayscale',
+        )}
       >
         <span className="flex items-center justify-between gap-2">
           <SessionTypeBadge type={session.type} size="sm" />
@@ -105,7 +118,9 @@ export function TodaySession({ session, today, onLog }: TodaySessionProps) {
         </span>
         <span className="flex items-end gap-3">
           {figures.big ? (
-            <span className="font-numeral text-[80px] leading-[0.78]">{figures.big}</span>
+            <span ref={bigRef} className="font-numeral text-[80px] leading-[0.78]">
+              {figures.big}
+            </span>
           ) : null}
           <span className="flex min-w-0 flex-col">
             <b className="text-[17px]">{figures.label}</b>

@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { cn } from 'cn'
+import { gsap, MOTION, useOnChange } from '@/lib/motion'
 import type { SessionStatus } from '@/domain/types'
 import { STATUS_LABEL } from '@/lib/session-types'
 
@@ -65,9 +67,25 @@ export function StatusMarker({
   tone = 'default',
   className,
 }: StatusMarkerProps) {
+  const ref = useRef<HTMLSpanElement>(null)
+  // Completing a session: the shape pops in, the one moment worth celebrating.
+  useOnChange(ref, status, () => {
+    if (status !== 'completed' || !ref.current) return
+    gsap.fromTo(
+      ref.current.querySelector('svg'),
+      { scale: 0.5, rotate: -30 },
+      {
+        scale: 1,
+        rotate: 0,
+        duration: MOTION.slow,
+        ease: 'back.out(2.2)',
+        clearProps: 'transform',
+      },
+    )
+  })
   if (variant === 'dot') {
     return (
-      <span className={cn('inline-flex', className)}>
+      <span ref={ref} className={cn('inline-flex', className)}>
         <StatusShape status={status} className="size-3.5" />
         <span className="sr-only">{STATUS_LABEL[status]}</span>
       </span>
@@ -75,6 +93,7 @@ export function StatusMarker({
   }
   return (
     <span
+      ref={ref}
       className={cn(
         'inline-flex items-center gap-2.5 text-sm',
         tone === 'hero' && 'bg-surface text-ink h-8 rounded-full px-3',

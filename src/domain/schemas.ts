@@ -431,6 +431,23 @@ export const gymLockerRecordSchema = z.object({
   updatedAt: isoDateTime,
 })
 
+export const agendaTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM')
+
+export const agendaItemSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(['physio', 'game', 'reminder']),
+  date: isoDate.optional(),
+  time: agendaTimeSchema.optional(),
+  durationMin: z.number().int().min(15).max(600).optional(),
+  title: z.string().max(200),
+  done: z.boolean().optional(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  calendarEventId: z.string().optional(),
+  syncState: z.enum(['pending', 'synced']).optional(),
+  deleted: z.boolean().optional(),
+})
+
 export const morningCheckInRecordSchema = z.object({
   id: z.string().min(1),
   sessionId: z.string().min(1),

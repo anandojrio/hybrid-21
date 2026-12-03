@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight, Moon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Moon, Whistle } from 'lucide-react'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { useReduceMotion } from '@/app/motion-preference'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import type { IsoDate, SessionStatus, SessionType } from '@/domain/types'
 import { formatIsoDate } from '@/lib/dates'
+import { familyStyle } from '@/lib/session-types'
 import { SessionTypeIcon } from './session-type-badge'
 import { dayAccessibleLabel } from './week-strip-label'
 import { StatusMarker } from './status-marker'
@@ -19,6 +20,8 @@ export interface WeekStripDay {
   sessions: readonly WeekStripSession[]
   /** Day-level marker; omit when nothing is logged yet. */
   status?: Exclude<SessionStatus, 'planned'>
+  /** A refereed game is planned that day. */
+  game?: boolean
 }
 
 interface WeekStripProps {
@@ -134,7 +137,7 @@ interface DayPillProps {
 }
 
 function DayPill({ day, selected, isToday, label, onSelect }: DayPillProps) {
-  const shown = day.sessions.slice(0, MAX_ICONS)
+  const shown = day.sessions.slice(0, day.game ? MAX_ICONS - 1 : MAX_ICONS)
   const cellColor = selected ? 'var(--navy)' : 'var(--surface)'
   return (
     <li className="flex min-w-0">
@@ -155,15 +158,24 @@ function DayPill({ day, selected, isToday, label, onSelect }: DayPillProps) {
           {formatIsoDate(day.date, 'd')}
         </b>
         <span className="flex h-[26px] items-center justify-center" aria-hidden>
-          {shown.length === 0 ? (
+          {day.game ? (
+            <span
+              data-game-tile
+              className="inline-grid size-[26px] shrink-0 place-items-center rounded-[8px]"
+              style={familyStyle('ice')}
+            >
+              <Whistle className="size-[15px]" strokeWidth={2} />
+            </span>
+          ) : null}
+          {shown.length === 0 && !day.game ? (
             <Moon className="size-[15px] opacity-60" strokeWidth={2} />
           ) : (
             shown.map((session, i) => (
               <SessionTypeIcon
                 key={`${session.type}-${i}`}
                 type={session.type}
-                className={i > 0 ? '-ml-3' : undefined}
-                style={i > 0 ? { boxShadow: `0 0 0 2px ${cellColor}` } : undefined}
+                className={i > 0 || day.game ? '-ml-3' : undefined}
+                style={i > 0 || day.game ? { boxShadow: `0 0 0 2px ${cellColor}` } : undefined}
               />
             ))
           )}

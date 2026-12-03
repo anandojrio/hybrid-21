@@ -1,6 +1,7 @@
 import type { Backup, RestoreResult } from '../backup'
 import type {
   ExerciseResult,
+  AgendaItem,
   GymLocker,
   IsoDate,
   IsoDateTime,
@@ -51,6 +52,22 @@ export interface CheckInRepository {
   delete(id: string): Promise<void>
 }
 
+/** Physio appointments, games and reminders. Deletes leave a tombstone until synced. */
+export interface AgendaRepository {
+  /** Every item, tombstones included (the calendar sync needs them). */
+  list(): Promise<AgendaItem[]>
+  save(item: AgendaItemInput): Promise<AgendaItem>
+  remove(id: string): Promise<void>
+  /** Sync bookkeeping only; never bumps `updatedAt`. */
+  markSynced(id: string, calendarEventId: string | undefined, updatedAt: IsoDateTime): Promise<void>
+  purge(id: string): Promise<void>
+}
+
+export type AgendaItemInput = Omit<
+  AgendaItem,
+  'id' | 'createdAt' | 'updatedAt' | 'syncState' | 'calendarEventId' | 'deleted'
+> & { id?: string }
+
 /** One gym locker number per date. */
 export interface LockerRepository {
   list(): Promise<GymLocker[]>
@@ -62,6 +79,9 @@ export interface LockerRepository {
 export interface SettingsRepository {
   getLastBackupAt(): Promise<IsoDateTime | undefined>
   setLastBackupAt(at: IsoDateTime): Promise<void>
+  /** Plan-event titles currently changed in Google Calendar by games (event key → title). */
+  getCalendarOverrides(): Promise<Record<string, string>>
+  setCalendarOverrides(overrides: Record<string, string>): Promise<void>
 }
 
 /** Full-data backup and merge-restore; the file format lives in `db/backup.ts`. */

@@ -1,9 +1,12 @@
-import { ChevronLeft, Settings } from 'lucide-react'
+import { Bell, ChevronLeft, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { cn } from 'cn'
 import { BrandLogo } from '@/components/brand-logo'
 import { Button } from '@/components/ui/button'
+import { useLogs } from '@/app/logs-store'
+import { dueReminders } from '@/features/agenda/agenda-meta'
+import { useToday } from '@/hooks/use-today'
 
 interface ScreenHeaderProps {
   title: string
@@ -64,6 +67,7 @@ export function ScreenHeader({
             {title}
           </h1>
         </div>
+        {variant === 'tab' ? <NotesButton /> : null}
         {variant === 'tab' ? (
           <Button
             variant="ghost"
@@ -80,5 +84,27 @@ export function ScreenHeader({
       <div aria-hidden className="brand-stripe" />
       {children}
     </header>
+  )
+}
+
+/** Bell to the Notes screen; the amber badge counts open reminders due today or earlier. */
+function NotesButton() {
+  const { agenda } = useLogs()
+  const due = dueReminders(agenda, useToday())
+  return (
+    <Button variant="ghost" size="icon" asChild className="relative text-white hover:bg-white/10">
+      <Link to="/notes" aria-label={due ? `Notes, ${due} due` : 'Notes'}>
+        <Bell className="size-6" />
+        {due ? (
+          <span
+            aria-hidden
+            data-badge
+            className="bg-amber font-numeral absolute top-1 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[14px] leading-none text-black"
+          >
+            {due > 9 ? '9+' : due}
+          </span>
+        ) : null}
+      </Link>
+    </Button>
   )
 }

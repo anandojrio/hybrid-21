@@ -1,7 +1,9 @@
-import type { GymLocker, MorningCheckIn, SessionLog } from '../../domain/types'
+import type { AgendaItem, GymLocker, MorningCheckIn, SessionLog } from '../../domain/types'
 import { createBackup, restoreBackup, type Backup, type RestoreResult } from '../backup'
 import type { HybridDatabase } from '../database'
 import type {
+  AgendaItemInput,
+  AgendaRepository,
   BackupRepository,
   CheckInRepository,
   LockerRepository,
@@ -140,7 +142,71 @@ export class DexieLockerRepository implements LockerRepository {
   }
 }
 
+export class DexieAgendaRepository implements AgendaRepository {
+  private readonly db: HybridDatabase
+  private readonly clock: Clock
+
+  constructor(db: HybridDatabase, clock: Clock = systemClock) {
+    this.db = db
+    this.clock = clock
+  }
+
+  list(): Promise<AgendaItem[]> {
+    return this.db.agenda.toArray()
+  }
+
+  async save(input: AgendaItemInput): Promise<AgendaItem> {
+    const now = this.clock().toISOString()
+    return this.db.transaction('rw', this.db.agenda, async () => {
+      const existing = input.id ? await this.db.agenda.get(input.id) : undefined
+      const record: AgendaItem = {
+        ...input,
+        id: existing?.id ?? newId(),
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        calendarEventId: existing?.calendarEventId,
+        syncState: 'pending',
+      }
+      await this.db.agenda.put(record)
+      return record
+    })
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.db.transaction('rw', this.db.agenda, async () => {
+      const existing = await this.db.agenda.get(id)
+      if (!existing) return
+      // Nothing in Google yet: drop it right away; otherwise keep a tombstone for the sync.
+      if (!existing.calendarEventId) return this.db.agenda.delete(id)
+      await this.db.agenda.put({
+        ...existing,
+        deleted: true,
+        syncState: 'pending',
+        updatedAt: this.clock().toISOString(),
+      })
+    })
+  }
+
+  async markSynced(id: string, calendarEventId: string | undefined, updatedAt: string) {
+    await this.db.transaction('rw', this.db.agenda, async () => {
+      const current = await this.db.agenda.get(id)
+      if (!current) return
+      // Keep the event ID either way; stay pending if the item changed while the request ran.
+      await this.db.agenda.put({
+        ...current,
+        calendarEventId,
+        syncState: current.updatedAt === updatedAt ? 'synced' : 'pending',
+      })
+    })
+  }
+
+  async purge(id: string): Promise<void> {
+    await this.db.agenda.delete(id)
+  }
+}
+
 const LAST_BACKUP_KEY = 'lastBackupAt'
+const OVERRIDES_KEY = 'calendarOverrides'
 
 export class DexieSettingsRepository implements SettingsRepository {
   private readonly db: HybridDatabase
@@ -156,6 +222,15 @@ export class DexieSettingsRepository implements SettingsRepository {
 
   async setLastBackupAt(at: string): Promise<void> {
     await this.db.meta.put({ key: LAST_BACKUP_KEY, value: at })
+  }
+
+  async getCalendarOverrides(): Promise<Record<string, string>> {
+    const entry = await this.db.meta.get(OVERRIDES_KEY)
+    return (entry?.value as Record<string, string> | undefined) ?? {}
+  }
+
+  async setCalendarOverrides(overrides: Record<string, string>): Promise<void> {
+    await this.db.meta.put({ key: OVERRIDES_KEY, value: overrides })
   }
 }
 

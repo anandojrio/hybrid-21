@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { useCalendarSync } from './use-calendar-sync'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { BottomNav } from '@/components/bottom-nav/bottom-nav'
@@ -37,6 +38,7 @@ export function AppShell() {
 }
 
 function Shell() {
+  useCalendarSync()
   const location = useLocation()
   const navigate = useNavigate()
   const outlet = useOutlet()

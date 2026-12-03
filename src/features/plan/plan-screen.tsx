@@ -13,21 +13,19 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { WeekStrip, type WeekStripDay } from '@/components/week-strip'
-import {
-  getPlanWeek,
-  getSessionsForDate,
-  getVisibleSessionsForDate,
-  PLAN_END,
-  PLAN_START,
-} from '@/data/training-plan'
+import { WeekStrip } from '@/components/week-strip'
+import { weekStripDays } from '@/features/sessions/week-days'
+import { adjustmentNote, gameAdjustment, gameDates } from '@/lib/game-day'
+import { DayAgenda } from '@/features/agenda/day-agenda'
+import { AgendaEditor, type AgendaDraft } from '@/features/agenda/agenda-editor'
+import { getPlanWeek, getVisibleSessionsForDate, PLAN_END, PLAN_START } from '@/data/training-plan'
 import { INTENSITY_GUIDE, INTENSITY_NOTICE, KNEE_RULES } from '@/data/running-plan'
 import { formatPaceRange } from '@/domain/calculations'
 import type { Intensity, IsoDate } from '@/domain/types'
 import { useToday } from '@/hooks/use-today'
 import { addDays, compareIsoDates, formatIsoDate, isIsoDate, startOfIsoWeek } from '@/lib/dates'
 import { sessionDurationLabel } from '@/features/sessions/session-content'
-import { dayStatus, listedStatus, sessionStateFor } from '@/features/sessions/use-session-state'
+import { listedStatus, sessionStateFor } from '@/features/sessions/use-session-state'
 
 /** Effort scale for the intensity bars (HR zone blue ramp, light to dark). */
 const EFFORT_LEVEL: Record<Intensity, number> = {
@@ -52,7 +50,9 @@ const clampToPlan = (date: IsoDate) =>
 export default function PlanScreen() {
   const today = useToday()
   const openSession = useOpenSession()
-  const { logs } = useLogs()
+  const { logs, agenda } = useLogs()
+  const games = gameDates(agenda)
+  const [agendaDraft, setAgendaDraft] = useState<AgendaDraft | null>(null)
   const [params, setParams] = useSearchParams()
   const [direction, setDirection] = useState(0)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -66,17 +66,7 @@ export default function PlanScreen() {
       ? startOfIsoWeek(clampToPlan(weekParam))
       : startOfIsoWeek(selectedDate)
 
-  const days: WeekStripDay[] = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(weekStart, i)
-    return {
-      date,
-      status: dayStatus(getSessionsForDate(date), logs),
-      sessions: getVisibleSessionsForDate(date).map((s) => ({
-        type: s.type,
-        status: listedStatus(s, logs),
-      })),
-    }
-  })
+  const days = weekStripDays(weekStart, logs, games)
 
   const show = (day: IsoDate, week: IsoDate) =>
     setParams(week === startOfIsoWeek(day) ? { day } : { day, week }, { replace: true })
@@ -178,6 +168,7 @@ export default function PlanScreen() {
                 selectedSessions.map((session) => {
                   const state = sessionStateFor(session, logs)
                   const status = listedStatus(session, logs)
+                  const adjustment = gameAdjustment(session, games)
                   return (
                     <ListRow
                       key={session.id}
@@ -186,9 +177,11 @@ export default function PlanScreen() {
                       subtitle={
                         state.replacedBy
                           ? 'Replaced by its alternative'
-                          : session.choiceGroupId
-                            ? `${sessionDurationLabel(session) ?? ''} · or football`
-                            : sessionDurationLabel(session)
+                          : adjustment
+                            ? adjustmentNote(adjustment)
+                            : session.choiceGroupId
+                              ? `${sessionDurationLabel(session) ?? ''} · or football`
+                              : sessionDurationLabel(session)
                       }
                       trailing={<StatusMarker status={status} variant="dot" />}
                       onClick={(e) => {
@@ -200,9 +193,19 @@ export default function PlanScreen() {
                 })
               )}
             </ListGroup>
+            <div className="mt-2.5">
+              <DayAgenda
+                date={selectedDate}
+                onOpen={(draft) => {
+                  setDrawerOpen(false)
+                  setAgendaDraft(draft)
+                }}
+              />
+            </div>
           </div>
         </DrawerContent>
       </Drawer>
+      <AgendaEditor draft={agendaDraft} onClose={() => setAgendaDraft(null)} />
     </>
   )
 }

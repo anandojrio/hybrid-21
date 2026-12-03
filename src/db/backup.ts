@@ -1,11 +1,12 @@
 import { z } from 'zod'
 import { getSession } from '../data/training-plan'
 import {
+  agendaItemSchema,
   gymLockerRecordSchema,
   morningCheckInRecordSchema,
   sessionLogSchema,
 } from '../domain/schemas'
-import type { GymLocker, MorningCheckIn, SessionLog } from '../domain/types'
+import type { AgendaItem, GymLocker, MorningCheckIn, SessionLog } from '../domain/types'
 import { toIsoDate } from '../lib/dates'
 import type { HybridDatabase } from './database'
 
@@ -20,15 +21,18 @@ export const backupSchema = z.object({
   checkIns: z.array(morningCheckInRecordSchema),
   /** Added 2026-11-26; older version-1 files simply have none. */
   lockers: z.array(gymLockerRecordSchema).default([]),
+  /** Added 2026-12-03 (physio, games, reminders); older files have none. */
+  agenda: z.array(agendaItemSchema).default([]),
 })
 
 export type Backup = z.infer<typeof backupSchema>
 
 export async function createBackup(db: HybridDatabase, now: Date = new Date()): Promise<Backup> {
-  const [sessionLogs, checkIns, lockers] = await Promise.all([
+  const [sessionLogs, checkIns, lockers, agenda] = await Promise.all([
     db.sessionLogs.orderBy('date').toArray(),
     db.checkIns.orderBy('date').toArray(),
     db.lockers.orderBy('date').toArray(),
+    db.agenda.filter((a) => !a.deleted).toArray(),
   ])
   return {
     format: BACKUP_FORMAT,
@@ -37,6 +41,7 @@ export async function createBackup(db: HybridDatabase, now: Date = new Date()): 
     sessionLogs,
     checkIns,
     lockers,
+    agenda,
   }
 }
 
@@ -142,7 +147,7 @@ export interface RestoreResult {
  */
 export async function restoreBackup(db: HybridDatabase, backup: Backup): Promise<RestoreResult> {
   const result: RestoreResult = { added: 0, updated: 0, unchanged: 0 }
-  await db.transaction('rw', db.sessionLogs, db.checkIns, db.lockers, async () => {
+  await db.transaction('rw', db.sessionLogs, db.checkIns, db.lockers, db.agenda, async () => {
     for (const incoming of backup.sessionLogs) {
       await mergeRecord<SessionLog>(db.sessionLogs, incoming as SessionLog, result)
     }
@@ -164,6 +169,20 @@ export async function restoreBackup(db: HybridDatabase, backup: Backup): Promise
         await db.lockers.put(incoming)
         result.updated += 1
       }
+    }
+    // Agenda items by ID, newer `updatedAt` wins. Restored items re-sync to the calendar.
+    for (const incoming of backup.agenda as AgendaItem[]) {
+      const current = await db.agenda.get(incoming.id)
+      if (current && (current.updatedAt >= incoming.updatedAt || current.deleted)) {
+        result.unchanged += 1
+        continue
+      }
+      await db.agenda.put({
+        ...incoming,
+        calendarEventId: current?.calendarEventId ?? incoming.calendarEventId,
+        syncState: 'pending',
+      })
+      result[current ? 'updated' : 'added'] += 1
     }
   })
   return result

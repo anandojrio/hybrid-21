@@ -143,3 +143,15 @@
 @utility safe-top {
   padding-top: env(safe-area-inset-top);
 }
+
+/* Touch press state (phones have no hover): a soft scale-down, released smoothly. */
+.press {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-fast);
+}
